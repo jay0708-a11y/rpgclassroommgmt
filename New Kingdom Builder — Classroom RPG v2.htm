@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kingdom Builder — Classroom RPG v2</title>
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Nunito:wght@400;600;700;800&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --em:#10b981;--emd:#059669;--eml:#34d399;
+  --ro:#1d4ed8;--rod:#1e3a8a;--rol:#3b82f6;
+  --pu:#7c3aed;--pud:#4c1d95;--pul:#a78bfa;
+  --go:#f59e0b;--god:#d97706;--gol:#fbbf24;
+  --cr:#dc2626;--crl:#f87171;
+  --bg0:#0a0d1a;--bg1:#111827;--bg2:#1a2035;--bg3:#1f2d45;
+  --bgl:rgba(245,158,11,.3);
+  --tp:#f0e6d3;--tm:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--bg0);color:var(--tp);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% 20%,rgba(29,78,216,.12) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(124,58,237,.1) 0%,transparent 60%);pointer-events:none;z-index:0;}
+.hdr{position:sticky;top:0;z-index:200;background:rgba(10,13,26,.95);border-bottom:1px solid var(--bgl);backdrop-filter:blur(12px);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:60px;gap:1rem;}
+.logo{font-family:'MedievalSharp',serif;font-size:1.2rem;color:var(--go);text-shadow:0 0 20px rgba(245,158,11,.4);white-space:nowrap;}
+.logo span{color:var(--eml);}
+.ntabs{display:flex;gap:3px;flex-wrap:wrap;}
+.nt{font-family:'Nunito',sans-serif;font-size:.72rem;font-weight:700;padding:5px 11px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--tm);cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.04em;}
+.nt:hover{background:rgba(245,158,11,.1);color:var(--gol);border-color:rgba(245,158,11,.2);}
+.nt.active{background:rgba(245,158,11,.15);color:var(--go);border-color:rgba(245,158,11,.4);}
+main{position:relative;z-index:1;padding:1.5rem;max-width:1400px;margin:0 auto;}
+.page{display:none;}.page.active{display:block;}
+.card{background:var(--bg2);border:1px solid rgba(245,158,11,.15);border-radius:12px;padding:1.25rem;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--god),transparent);opacity:.5;}
+.ct{font-family:'MedievalSharp',serif;font-size:.9rem;color:var(--go);margin-bottom:.875rem;display:flex;align-items:center;gap:8px;}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+.ga{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem;}
+.sh{font-family:'MedievalSharp',serif;font-size:1.4rem;color:var(--go);text-shadow:0 0 30px rgba(245,158,11,.3);margin-bottom:.2rem;}
+.ss{color:var(--tm);font-size:.85rem;margin-bottom:1.25rem;}
+.pill{display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:3px 9px;font-family:'Orbitron',monospace;font-size:.68rem;color:var(--tm);}
+.pill b{color:var(--tp);font-weight:700;}
+.pill.g{border-color:rgba(245,158,11,.3);color:var(--gol);}.pill.g b{color:var(--go);}
+.pill.x{border-color:rgba(16,185,129,.3);color:var(--eml);}.pill.x b{color:var(--em);}
+.pill.lv{border-color:rgba(124,58,237,.3);color:var(--pul);}.pill.lv b{color:var(--pul);}
+.pb{height:6px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden;}
+.pf{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--emd),var(--eml));transition:width .6s cubic-bezier(.34,1.56,.64,1);}
+.pf.go{background:linear-gradient(90deg,var(--god),var(--gol));}
+.pf.pu{background:linear-gradient(90deg,var(--pud),var(--pul));}
+.pf.ro{background:linear-gradient(90deg,var(--rod),var(--rol));}
+.pf.cr{background:linear-gradient(90deg,#7f1d1d,#ff6b6b);}
+.pf.du{background:linear-gradient(90deg,#92400e,#fbbf24);}
+.btn{font-family:'Nunito',sans-serif;font-size:.78rem;font-weight:700;padding:7px 14px;border-radius:8px;border:1px solid transparent;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.05em;}
+.bgo{background:linear-gradient(135deg,var(--god),var(--go));color:#1a1000;border-color:var(--go);}
+.bgo:hover{box-shadow:0 0 20px rgba(245,158,11,.4);transform:translateY(-1px);}
+.bem{background:linear-gradient(135deg,var(--emd),var(--em));color:#001a0d;border-color:var(--em);}
+.bem:hover{box-shadow:0 0 20px rgba(16,185,129,.4);transform:translateY(-1px);}
+.bpu{background:linear-gradient(135deg,var(--pud),var(--pu));color:#f0e6ff;border-color:var(--pul);}
+.bpu:hover{box-shadow:0 0 20px rgba(124,58,237,.4);transform:translateY(-1px);}
+.bro{background:linear-gradient(135deg,var(--rod),var(--ro));color:#e0eaff;border-color:var(--rol);}
+.bro:hover{transform:translateY(-1px);}
+.bre{background:rgba(220,38,38,.2);border-color:rgba(220,38,38,.4);color:#fca5a5;}
+.bre:hover{background:rgba(220,38,38,.35);}
+.bgh{background:transparent;border-color:rgba(255,255,255,.15);color:var(--tm);}
+.bgh:hover{border-color:rgba(245,158,11,.3);color:var(--gol);}
+.bor{background:rgba(249,115,22,.2);border-color:rgba(249,115,22,.4);color:#fdba74;}
+.bor:hover{background:rgba(249,115,22,.35);}
+.bsm{padding:4px 9px;font-size:.68rem;}
+.cb{display:inline-block;font-size:.65rem;font-weight:800;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.08em;}
+.Scholar{background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid rgba(59,130,246,.3);}
+.Explorer{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid rgba(16,185,129,.3);}
+.Inventor{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.3);}
+.Builder{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.3);}
+.Historian{background:rgba(124,58,237,.2);color:#c4b5fd;border:1px solid rgba(124,58,237,.3);}
+.ab{display:inline-flex;align-items:center;gap:4px;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:10px;text-transform:uppercase;}
+.Caring{background:rgba(236,72,153,.2);color:#f9a8d4;border:1px solid rgba(236,72,153,.3);}
+.Thinker{background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid rgba(59,130,246,.3);}
+.Communicator{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid rgba(16,185,129,.3);}
+.Risk-Taker{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.3);}
+.Inquirer{background:rgba(124,58,237,.2);color:#c4b5fd;border:1px solid rgba(124,58,237,.3);}
+.fg{margin-bottom:.875rem;}
+.fl{font-size:.72rem;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:block;}
+.fi,.fs{width:100%;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:9px 12px;color:var(--tp);font-family:'Nunito',sans-serif;font-size:.875rem;outline:none;transition:border-color .2s;}
+.fi:focus,.fs:focus{border-color:rgba(245,158,11,.5);}
+.fs option{background:var(--bg2);}
+textarea.fi{resize:vertical;min-height:65px;}
+.sc{background:var(--bg2);border:1px solid rgba(245,158,11,.15);border-radius:12px;padding:1.1rem;cursor:pointer;transition:all .25s;position:relative;}
+.sc:hover{border-color:rgba(245,158,11,.4);transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.4);}
+.sav{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:.6rem;border:2px solid rgba(245,158,11,.3);}
+.kmap{position:relative;background:rgba(0,0,0,.3);border-radius:12px;border:1px solid rgba(245,158,11,.2);overflow:hidden;}
+.kdots{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(245,158,11,.07) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;}
+.bs{position:absolute;cursor:pointer;transition:all .3s;text-align:center;}
+.bs:hover{transform:scale(1.12);}
+.bi{font-size:1.8rem;display:block;filter:drop-shadow(0 0 6px rgba(245,158,11,.3));}
+.bl{font-size:.58rem;color:var(--tm);font-weight:700;text-transform:uppercase;margin-top:1px;}
+.bpw{width:54px;height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin:3px auto 0;overflow:hidden;}
+.bpf{height:100%;background:linear-gradient(90deg,var(--god),var(--gol));border-radius:2px;transition:width .6s ease;}
+.bdw{width:54px;height:2px;background:rgba(255,255,255,.06);border-radius:2px;margin:2px auto 0;overflow:hidden;}
+.bdf{height:100%;border-radius:2px;transition:width .6s ease;}
+.evc{border-radius:12px;padding:1.25rem;border:2px solid;position:relative;overflow:hidden;}
+.evc-c{background:linear-gradient(135deg,rgba(59,130,246,.1),rgba(29,78,216,.08));border-color:rgba(59,130,246,.4);}
+.evc-r{background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(76,29,149,.1));border-color:rgba(124,58,237,.5);}
+.evc-e{background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(220,38,38,.08));border-color:rgba(245,158,11,.6);animation:epicP 3s ease-in-out infinite;}
+@keyframes epicP{0%,100%{box-shadow:0 0 10px rgba(245,158,11,.2)}50%{box-shadow:0 0 30px rgba(245,158,11,.4)}}
+.lbr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:rgba(0,0,0,.2);margin-bottom:5px;border:1px solid rgba(255,255,255,.04);transition:all .2s;}
+.lbr:hover{border-color:rgba(245,158,11,.2);}
+.lbrnk{font-family:'Orbitron',monospace;font-size:.82rem;font-weight:900;width:26px;text-align:center;}
+.r1{color:var(--go);}.r2{color:#94a3b8;}.r3{color:#cd7f32;}
+.qc{background:var(--bg2);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:1rem;position:relative;overflow:hidden;transition:all .2s;}
+.qc:hover{border-color:rgba(245,158,11,.3);transform:translateY(-2px);}
+.qc.cq{border-color:rgba(124,58,237,.25);}
+.qc.dn{opacity:.55;}
+.qc.dn::after{content:'✓ DONE';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-15deg);font-family:'MedievalSharp',serif;font-size:1.1rem;color:var(--em);background:rgba(0,0,0,.75);padding:4px 12px;border-radius:4px;border:2px solid var(--em);}
+.bssc{background:linear-gradient(135deg,rgba(15,0,30,.8),rgba(30,0,15,.6));border:1px solid rgba(220,38,38,.3);border-radius:12px;padding:1.25rem;text-align:center;cursor:pointer;transition:all .3s;position:relative;}
+.bssc:hover{border-color:rgba(220,38,38,.6);box-shadow:0 0 30px rgba(220,38,38,.2);transform:translateY(-3px);}
+.aw{background:linear-gradient(180deg,rgba(15,0,30,.95),rgba(30,0,10,.8));border:2px solid rgba(220,38,38,.4);border-radius:16px;padding:2rem;text-align:center;position:relative;}
+.ab2{font-size:5rem;display:block;margin:1rem 0;animation:bflt 3s ease-in-out infinite;}
+@keyframes bflt{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.atk{font-family:'MedievalSharp',serif;font-size:.9rem;background:linear-gradient(135deg,#7f1d1d,var(--cr));color:#fff;border:2px solid rgba(220,38,38,.6);border-radius:10px;padding:10px 24px;cursor:pointer;transition:all .2s;}
+.atk:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(220,38,38,.4);}
+.blog{max-height:110px;overflow-y:auto;background:rgba(0,0,0,.3);border-radius:8px;padding:7px 10px;margin-top:.75rem;text-align:left;}
+.ble{font-size:.75rem;color:var(--tm);padding:1px 0;border-bottom:1px solid rgba(255,255,255,.03);}
+.ble.h{color:#fca5a5;}.ble.bh{color:#fcd34d;}.ble.v{color:var(--eml);font-weight:700;}
+.mo{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:1.5rem;}
+.mo.open{display:flex;}
+.mb{background:var(--bg1);border:1px solid rgba(245,158,11,.3);border-radius:16px;padding:1.75rem;max-width:500px;width:100%;max-height:85vh;overflow-y:auto;position:relative;}
+.mt{font-family:'MedievalSharp',serif;font-size:1.2rem;color:var(--go);margin-bottom:1.25rem;display:flex;align-items:center;gap:8px;}
+.mc{position:absolute;top:.875rem;right:.875rem;background:rgba(255,255,255,.08);border:none;width:28px;height:28px;border-radius:50%;color:var(--tm);cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.mc:hover{background:rgba(220,38,38,.3);color:#fca5a5;}
+.pdot{width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);transition:all .15s;}
+.pdot.f{background:var(--go);border-color:var(--go);}
+.pdot.e{background:var(--cr);border-color:var(--cr);animation:shk .4s ease;}
+.pkey{font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;padding:12px 0;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--tp);cursor:pointer;transition:all .15s;}
+.pkey:hover{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.3);}
+.pkey:active{transform:scale(.93);}
+.pcl{background:rgba(220,38,38,.1);border-color:rgba(220,38,38,.2);color:#fca5a5;}
+.pok{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.3);color:var(--eml);}
+#tc{position:fixed;top:70px;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:6px;}
+.toast{background:var(--bg2);border:1px solid rgba(245,158,11,.4);border-radius:10px;padding:10px 16px;font-size:.82rem;font-weight:600;color:var(--tp);animation:tIn .3s ease,tOut .3s ease 2.7s forwards;display:flex;align-items:center;gap:8px;max-width:300px;}
+.toast.s{border-color:rgba(16,185,129,.5);}.toast.d{border-color:rgba(220,38,38,.5);}
+@keyframes tIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+@keyframes tOut{from{opacity:1}to{opacity:0;transform:translateX(30px)}}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.dv{height:1px;background:rgba(255,255,255,.06);margin:.875rem 0;}
+.tbdg{display:inline-flex;align-items:center;gap:5px;font-family:'MedievalSharp',serif;font-size:.75rem;padding:3px 10px;border-radius:5px;border:1px solid;}
+.t1{background:rgba(245,158,11,.1);color:var(--gol);border-color:rgba(245,158,11,.3);}
+.t2{background:rgba(124,58,237,.15);color:var(--pul);border-color:rgba(124,58,237,.4);}
+.t3{background:rgba(220,38,38,.15);color:#fca5a5;border-color:rgba(220,38,38,.4);}
+.xqr{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.875rem;}
+.xqb{flex:1;min-width:45px;font-family:'Orbitron',monospace;font-size:.7rem;font-weight:700;padding:7px 4px;border-radius:7px;border:1px solid rgba(16,185,129,.3);background:rgba(16,185,129,.1);color:var(--eml);cursor:pointer;transition:all .2s;}
+.xqb:hover{background:rgba(16,185,129,.25);transform:translateY(-1px);}
+.xqb.rm{border-color:rgba(220,38,38,.3);background:rgba(220,38,38,.1);color:#fca5a5;}
+.xqb.rm:hover{background:rgba(220,38,38,.25);}
+.hfa{background:rgba(0,0,0,.2);border-radius:10px;padding:12px;border:1px solid rgba(245,158,11,.15);margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.si{background:var(--bg2);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:1rem;text-align:center;transition:all .2s;}
+.si:hover{border-color:rgba(245,158,11,.3);transform:translateY(-2px);}
+.db{background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(16,185,129,.08));border:2px solid rgba(245,158,11,.3);border-radius:12px;padding:1.25rem;text-align:center;animation:gp 2s ease-in-out infinite;}
+@keyframes gp{0%,100%{box-shadow:0 0 8px rgba(245,158,11,.2)}50%{box-shadow:0 0 25px rgba(245,158,11,.4)}}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:rgba(0,0,0,.2);border-radius:3px;}
+::-webkit-scrollbar-thumb{background:rgba(245,158,11,.3);border-radius:3px;}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}main{padding:1rem}.nt{padding:5px 7px;font-size:.62rem}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="logo">⚔️ Kingdom <span>Builder</span></div>
+  <nav class="ntabs">
+    <button class="nt active" onclick="nav('kingdom',event)">🗺 Kingdom</button>
+    <button class="nt" onclick="nav('heroes',event)">⚔️ Heroes</button>
+    <button class="nt" onclick="nav('events',event)">⚡ Events</button>
+    <button class="nt" onclick="nav('quests',event)">📜 Quests</button>
+    <button class="nt" onclick="nav('bosses',event)">🐉 Bosses</button>
+    <button class="nt" onclick="nav('awards',event)">🏆 Awards</button>
+    <button class="nt" onclick="nav('store',event)">🏪 Store</button>
+    <button class="nt" onclick="teacherClick(event)" id="ttab">🔒 Teacher</button>
+  </nav>
+</header>
+<div id="tc"></div>
+<main>
+<!-- KINGDOM -->
+<div id="page-kingdom" class="page active">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.3rem;">
+    <div class="sh">🏰 The Kingdom</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span id="ktbdg" class="tbdg t1">⭐ Tier 1</span>
+      <button class="btn bgo bsm" onclick="openContribute()">🏗 Contribute</button>
+    </div>
+  </div>
+  <p class="ss">Build together — contribute resources to raise new buildings!</p>
+  <div id="dbwrap" style="margin-bottom:1rem;"></div>
+  <div id="evmini" style="margin-bottom:1rem;"></div>
+  <div style="display:grid;grid-template-columns:220px 1fr;gap:1rem;margin-bottom:1rem;">
+    <div class="card">
+      <div class="ct">🏛 Resources</div>
+      <div id="resdisplay"></div>
+      <div class="dv"></div>
+      <div style="font-size:.7rem;color:var(--tm);line-height:1.9;">
+        🪨 <b style="color:var(--tp);">Stone</b> → Castle, Harbor, Farms<br>
+        🪵 <b style="color:var(--tp);">Wood</b> → Library, Harbor, Market<br>
+        💰 <b style="color:var(--tp);">Gold</b> → Castle, Market, Observatory<br>
+        📚 <b style="color:var(--tp);">Knowledge</b> → Library, Observatory
+      </div>
+      <div class="dv"></div>
+      <button class="btn bgo bsm" style="width:100%;" onclick="openContribute()">🏗 Contribute Resources</button>
+    </div>
+    <div class="card">
+      <div class="ct">🗺 Kingdom Map — <span id="maptlbl" style="color:var(--pul);font-size:.78rem;">Tier 1: The Founding</span></div>
+      <div class="kmap" id="kmap" style="height:270px;">
+        <div class="kdots"></div>
+        <div style="position:absolute;bottom:8px;right:12px;font-family:'MedievalSharp',serif;font-size:.6rem;color:rgba(245,158,11,.2);">Realm of Learning</div>
+      </div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">🏆 Hero Leaderboard</div>
+      <div style="display:flex;gap:5px;margin-bottom:.75rem;flex-wrap:wrap;" id="lbtabs">
+        <button class="btn bsm bgh" style="border-color:rgba(245,158,11,.4);color:var(--go);" onclick="setLB('xp',this)">XP</button>
+        <button class="btn bsm bgh" onclick="setLB('helpful',this)">Helpful</button>
+        <button class="btn bsm bgh" onclick="setLB('quests',this)">Quests</button>
+        <button class="btn bsm bgh" onclick="setLB('improved',this)">Improved</button>
+        <button class="btn bsm bgh" onclick="setLB('resources',this)">Resources</button>
+      </div>
+      <div id="lblist"></div>
+    </div>
+    <div class="card">
+      <div class="ct">🌟 Achievement Gallery</div>
+      <div id="achgal" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.875rem;"></div>
+      <div class="ct" style="margin-bottom:.5rem;">📅 This Week</div>
+      <div id="wkprog"></div>
+    </div>
+  </div>
+</div>
+<!-- HEROES -->
+<div id="page-heroes" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+    <div><div class="sh">⚔️ Heroes of the Realm</div><p class="ss" style="margin:0;">Click a hero to view their profile.</p></div>
+    <button class="btn bgo" onclick="openModal('m-addh')">+ Enroll Hero</button>
+  </div>
+  <div class="ga" id="hgrid"></div>
+</div>
+<!-- EVENTS -->
+<div id="page-events" class="page">
+  <div class="sh">⚡ Kingdom Events</div>
+  <p class="ss">Weekly challenges — work together to overcome them before Friday!</p>
+  <div id="evfull"></div>
+</div>
+<!-- QUESTS -->
+<div id="page-quests" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem;">
+    <div class="sh">📜 Active Quests</div>
+    <span style="font-size:.72rem;color:var(--pul);background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.2);padding:3px 9px;border-radius:5px;">⭐ Purple = Teacher Quest</span>
+  </div>
+  <p class="ss">Complete quests to earn XP, Gold, and resources!</p>
+  <div class="g3" id="qgrid"></div>
+</div>
+<!-- BOSSES -->
+<div id="page-bosses" class="page">
+  <div class="sh">🐉 Boss Battles</div>
+  <p class="ss">The whole class fights together — deal damage through quests, assignments, and good behavior!</p>
+  <div id="clsboss" style="margin-bottom:1.25rem;"></div>
+  <div class="g3" id="bgrid"></div>
+</div>
+<!-- AWARDS -->
+<div id="page-awards" class="page">
+  <div class="sh">🏆 Hall of Fame</div>
+  <p class="ss">Automatic weekly awards every Friday + special teacher recognitions.</p>
+  <div class="g2" style="margin-bottom:1rem;">
+    <div class="card"><div class="ct">🤖 This Week's Auto Awards</div><div id="autoaw"></div></div>
+    <div class="card"><div class="ct">🎖 Teacher Special Awards</div><div id="teachaw"></div></div>
+  </div>
+  <div class="card"><div class="ct">📜 Award History</div><div id="awhist"></div></div>
+</div>
+<!-- STORE -->
+<div id="page-store" class="page">
+  <div class="sh">🏪 Kingdom Store</div>
+  <p class="ss">Spend Gold on items and upgrades!</p>
+  <div style="margin-bottom:1rem;">
+    <div class="card" style="display:inline-flex;align-items:center;gap:14px;padding:.875rem 1.25rem;">
+      <span>💰</span>
+      <div><div style="font-size:.68rem;color:var(--tm);text-transform:uppercase;">Treasury</div>
+        <div style="font-family:'Orbitron',monospace;font-size:1.2rem;color:var(--go);" id="trsval">0</div></div>
+    </div>
+  </div>
+  <div class="g4" id="sgrid"></div>
+</div>
+<!-- TEACHER -->
+<div id="page-teacher" class="page">
+  <div class="sh">🎓 Teacher Dashboard</div>
+  <p class="ss">Manage heroes, award XP, create quests, run events. <span style="color:var(--eml);">Under 5 minutes a day.</span></p>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.25rem;" id="qstats"></div>
+  <div class="card" style="margin-bottom:1rem;display:flex;align-items:center;gap:1.25rem;padding:.875rem 1.25rem;">
+    <span style="font-size:1.3rem;">🎯</span>
+    <div style="flex:1;"><label class="fl" style="margin-bottom:5px;">Active Hero</label>
+      <select class="fs" id="thero" style="max-width:320px;" onchange="updatePrev()"></select></div>
+    <div id="hprev" style="font-size:.75rem;color:var(--tm);text-align:right;min-width:130px;"></div>
+  </div>
+  <div class="g2" style="margin-bottom:1rem;">
+    <div class="card" style="border-color:rgba(16,185,129,.3);">
+      <div class="ct" style="color:var(--eml);">⚡ Add XP &amp; Gold</div>
+      <div style="font-size:.68rem;color:var(--eml);text-transform:uppercase;font-weight:700;letter-spacing:.05em;margin-bottom:4px;">Recommended XP Values</div>
+      <div style="font-size:.68rem;color:var(--tm);margin-bottom:.5rem;">Participation=1 · Helpful=2 · Task=3 · Excellent=5 · Achievement=10 · Major=25</div>
+      <div class="xqr" id="xqadd"></div>
+      <div class="dv"></div>
+      <div class="fg" style="margin-bottom:.75rem;"><label class="fl">Custom XP</label>
+        <div style="display:flex;gap:7px;"><input type="number" class="fi" id="cxv" placeholder="e.g. 5" min="1" style="flex:1;"><button class="btn bem" onclick="cxp(1)">+ Add</button></div></div>
+      <div class="dv"></div>
+      <div class="fg" style="margin-bottom:0;"><label class="fl">Award Gold 💰</label>
+        <div style="display:flex;gap:7px;"><input type="number" class="fi" id="gav" placeholder="e.g. 50" min="1" style="flex:1;"><button class="btn bgo" onclick="addGold()">+ Gold</button></div></div>
+    </div>
+    <div class="card" style="border-color:rgba(220,38,38,.3);">
+      <div class="ct" style="color:#fca5a5;">💔 Remove XP &amp; Gold</div>
+      <div class="xqr" id="xqrm"></div>
+      <div class="dv"></div>
+      <div class="fg" style="margin-bottom:.75rem;"><label class="fl">Custom XP to Remove</label>
+        <div style="display:flex;gap:7px;"><input type="number" class="fi" id="cxrv" placeholder="e.g. 5" min="1" style="flex:1;"><button class="btn bre" onclick="cxp(-1)">− Remove</button></div></div>
+      <div class="dv"></div>
+      <div class="fg" style="margin-bottom:0;"><label class="fl">Remove Gold 💰</label>
+        <div style="display:flex;gap:7px;"><input type="number" class="fi" id="grv" placeholder="e.g. 20" min="1" style="flex:1;"><button class="btn bre" onclick="rmGold()">− Remove</button></div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:1rem;border-color:rgba(220,38,38,.25);">
+    <div class="ct" style="color:#fca5a5;">🐉 Deal Class Boss Damage</div>
+    <div style="font-size:.75rem;color:var(--tm);margin-bottom:.75rem;">Award damage to the class boss on behalf of the whole class.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn bsm bre" onclick="bossDmg(2)">Participation +2</button>
+      <button class="btn bsm bre" onclick="bossDmg(5)">Assignment +5</button>
+      <button class="btn bsm bre" onclick="bossDmg(10)">Perfect Quiz +10</button>
+      <button class="btn bsm bre" onclick="bossDmg(15)">Class Project +15</button>
+      <button class="btn bsm bor" onclick="bossDmg(25)">⚡ Epic Effort +25</button>
+    </div>
+  </div>
+  <div class="g2" style="margin-bottom:1rem;">
+    <div class="card">
+      <div class="ct">🏅 Award Achievement</div>
+      <div class="g2" style="gap:10px;margin-bottom:10px;">
+        <div class="fg" style="margin:0;"><label class="fl">Category</label>
+          <select class="fs" id="accat"><option value="Caring">💗 Caring</option><option value="Thinker">🧠 Thinker</option><option value="Communicator">💬 Communicator</option><option value="Risk-Taker">🎯 Risk-Taker</option><option value="Inquirer">🔍 Inquirer</option></select></div>
+        <div class="fg" style="margin:0;"><label class="fl">Custom Name</label><input type="text" class="fi" id="acnm" placeholder="e.g. Dragon Slayer"></div>
+      </div>
+      <button class="btn bpu" style="width:100%;" onclick="giveAch()">🏅 Award Achievement</button>
+    </div>
+    <div class="card" style="border-color:rgba(245,158,11,.3);">
+      <div class="ct" style="color:var(--go);">🎖 Special Award</div>
+      <div class="g2" style="gap:10px;margin-bottom:10px;">
+        <div class="fg" style="margin:0;"><label class="fl">Award Type</label>
+          <select class="fs" id="sptype">
+            <option value="Most Helpful Hero">🤝 Most Helpful Hero</option>
+            <option value="Teamwork Champion">🛡 Teamwork Champion</option>
+            <option value="Growth Mindset">🌱 Growth Mindset</option>
+            <option value="Perseverance">💪 Perseverance</option>
+            <option value="Classroom Leader">👑 Classroom Leader</option>
+          </select></div>
+        <div class="fg" style="margin:0;"><label class="fl">Note</label><input type="text" class="fi" id="spnote" placeholder="Why they earned it..."></div>
+      </div>
+      <button class="btn bgo" style="width:100%;" onclick="giveSpecial()">🎖 Give Award</button>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:1rem;border-color:rgba(124,58,237,.3);">
+    <div class="ct" style="color:var(--pul);">⭐ Create Custom Quest</div>
+    <div class="g2" style="gap:10px;margin-bottom:10px;">
+      <div class="fg" style="margin:0;"><label class="fl">Quest Title</label><input type="text" class="fi" id="cqt" placeholder="e.g. Volcano Project"></div>
+      <div class="fg" style="margin:0;"><label class="fl">Icon (emoji)</label><input type="text" class="fi" id="cqi" placeholder="🔥" maxlength="4" style="font-size:1.2rem;"></div>
+    </div>
+    <div class="fg"><label class="fl">Instructions for Students</label><textarea class="fi" id="cqd" placeholder="What do students need to do?"></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:10px;">
+      <div class="fg" style="margin:0;"><label class="fl">XP</label><input type="number" class="fi" id="cqxp" placeholder="5" min="0"></div>
+      <div class="fg" style="margin:0;"><label class="fl">Gold</label><input type="number" class="fi" id="cqg" placeholder="10" min="0"></div>
+      <div class="fg" style="margin:0;"><label class="fl">Resource</label>
+        <select class="fs" id="cqres"><option value="">None</option><option value="stone">🪨 Stone</option><option value="wood">🪵 Wood</option><option value="gold">💰 Gold</option><option value="knowledge">📚 Knowledge</option></select></div>
+      <div class="fg" style="margin:0;"><label class="fl">Amount</label><input type="number" class="fi" id="cqamt" placeholder="20" min="1"></div>
+    </div>
+    <button class="btn bpu" style="width:100%;" onclick="publishQ()">⭐ Publish to Students</button>
+    <div id="cqlist" style="margin-top:.75rem;"></div>
+  </div>
+  <div class="card" style="margin-bottom:1rem;border-color:rgba(59,130,246,.3);">
+    <div class="ct" style="color:#93c5fd;">⚡ Event Controls</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:.75rem;">
+      <button class="btn bro" onclick="forceEvent()">🎲 New Event</button>
+      <button class="btn bor" onclick="openModal('m-cev')">✏️ Custom Event</button>
+      <button class="btn bem" onclick="completeEvent()">✅ Complete Event</button>
+    </div>
+    <div id="evstatus" style="font-size:.8rem;color:var(--tm);"></div>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="ct">🏰 Add Kingdom Resources</div>
+    <div class="g2" style="gap:8px;" id="resinputs"></div>
+    <button class="btn bro" style="width:100%;margin-top:10px;" onclick="addRes()">Add to Kingdom 🏰</button>
+  </div>
+  <div class="card"><div class="ct">📊 Class Overview</div><div id="ctable"></div></div>
+</div>
+</main>
+<!-- MODALS -->
+<div class="mo" id="m-pin" style="z-index:2000;">
+  <div class="mb" style="max-width:340px;text-align:center;">
+    <div style="font-size:2.2rem;margin-bottom:.4rem;" id="pico">🔐</div>
+    <div class="mt" style="justify-content:center;" id="ptitle">Teacher Access</div>
+    <p style="font-size:.82rem;color:var(--tm);margin-bottom:1.25rem;" id="psub">Enter your 4-digit PIN.</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-bottom:1rem;">
+      <div class="pdot" id="pd0"></div><div class="pdot" id="pd1"></div><div class="pdot" id="pd2"></div><div class="pdot" id="pd3"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:210px;margin:0 auto .875rem;">
+      <button class="pkey" onclick="pk('1')">1</button><button class="pkey" onclick="pk('2')">2</button><button class="pkey" onclick="pk('3')">3</button>
+      <button class="pkey" onclick="pk('4')">4</button><button class="pkey" onclick="pk('5')">5</button><button class="pkey" onclick="pk('6')">6</button>
+      <button class="pkey" onclick="pk('7')">7</button><button class="pkey" onclick="pk('8')">8</button><button class="pkey" onclick="pk('9')">9</button>
+      <button class="pkey pcl" onclick="pc()" style="grid-column:1;">⌫</button>
+      <button class="pkey" onclick="pk('0')">0</button>
+      <button class="pkey pok" onclick="ps()" style="grid-column:3;">✓</button>
+    </div>
+    <p style="font-size:.68rem;color:var(--tm);" id="phint"></p>
+    <button class="btn bgh bsm" style="margin-top:.6rem;" onclick="closeModal('m-pin')">Cancel</button>
+  </div>
+</div>
+<div class="mo" id="m-addh">
+  <div class="mb"><button class="mc" onclick="closeModal('m-addh')">✕</button>
+    <div class="mt">⚔️ Enroll New Hero</div>
+    <div class="fg"><label class="fl">Hero Name</label><input type="text" class="fi" id="nsn" placeholder="Enter hero name..."></div>
+    <div class="fg"><label class="fl">Character Class</label>
+      <select class="fs" id="nsc">
+        <option value="Scholar">📚 Scholar — Master of Knowledge</option>
+        <option value="Explorer">🧭 Explorer — Seeker of Wonders</option>
+        <option value="Inventor">⚙️ Inventor — Creator of Marvels</option>
+        <option value="Builder">🏗️ Builder — Shaper of Worlds</option>
+        <option value="Historian">📜 Historian — Keeper of Memory</option>
+      </select></div>
+    <div style="display:flex;gap:8px;margin-top:1.25rem;">
+      <button class="btn bgo" style="flex:1;" onclick="addHero()">Enroll Hero ⚔️</button>
+      <button class="btn bgh" onclick="closeModal('m-addh')">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="mo" id="m-hd"><div class="mb" style="max-width:580px;"><button class="mc" onclick="closeModal('m-hd')">✕</button><div id="hdcont"></div></div></div>
+<div class="mo" id="m-contrib">
+  <div class="mb" style="max-width:540px;"><button class="mc" onclick="closeModal('m-contrib')">✕</button>
+    <div class="mt">🏗 Contribute &amp; Repair</div>
+    <p style="font-size:.8rem;color:var(--tm);margin-bottom:1rem;">Build new structures or repair damaged buildings.</p>
+    <div id="contriblist"></div>
+  </div>
+</div>
+<div class="mo" id="m-boss"><div class="mb" style="max-width:580px;background:linear-gradient(135deg,#0f001e,#1e000f);"><button class="mc" onclick="closeModal('m-boss')">✕</button><div id="bossarena"></div></div></div>
+<div class="mo" id="m-tierup">
+  <div class="mb" style="max-width:460px;text-align:center;background:linear-gradient(135deg,#1a0040,#0d2040);">
+    <button class="mc" onclick="closeModal('m-tierup')">✕</button>
+    <div style="font-size:3.5rem;margin-bottom:.4rem;" id="tuemo">🎉</div>
+    <div style="font-family:'MedievalSharp',serif;font-size:1.6rem;color:var(--go);margin-bottom:.4rem;" id="tutit">Tier Up!</div>
+    <div style="font-size:.85rem;color:var(--tm);margin-bottom:1.25rem;" id="tudesc"></div>
+    <div style="background:rgba(0,0,0,.3);border-radius:10px;padding:1rem;margin-bottom:1.25rem;">
+      <div style="font-family:'MedievalSharp',serif;font-size:.85rem;color:var(--pul);margin-bottom:.6rem;">New Buildings Unlocked!</div>
+      <div id="tublds" style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:1.8rem;"></div>
+    </div>
+    <button class="btn bgo" style="width:100%;" onclick="closeModal('m-tierup')">Onwards! ⚔️</button>
+  </div>
+</div>
+<div class="mo" id="m-cev">
+  <div class="mb" style="max-width:480px;"><button class="mc" onclick="closeModal('m-cev')">✕</button>
+    <div class="mt">✏️ Create Custom Event</div>
+    <div class="fg"><label class="fl">Event Name</label><input type="text" class="fi" id="cen" placeholder="e.g. The Great Flood"></div>
+    <div class="fg"><label class="fl">Story Description</label><textarea class="fi" id="ced" placeholder="Describe the event for students..."></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <div class="fg" style="margin:0;"><label class="fl">Rarity</label>
+        <select class="fs" id="cer"><option value="common">Common</option><option value="rare">Rare</option><option value="epic">Epic</option></select></div>
+      <div class="fg" style="margin:0;"><label class="fl">Emoji</label><input type="text" class="fi" id="cee" placeholder="⚡" maxlength="4" style="font-size:1.3rem;"></div>
+    </div>
+    <div style="font-size:.72rem;color:var(--tm);margin-bottom:.5rem;font-weight:700;text-transform:uppercase;">Resource Requirements</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px;margin-bottom:10px;">
+      <div class="fg" style="margin:0;"><label class="fl">🪨 Stone</label><input type="number" class="fi" id="ce-st" placeholder="0" min="0"></div>
+      <div class="fg" style="margin:0;"><label class="fl">🪵 Wood</label><input type="number" class="fi" id="ce-wd" placeholder="0" min="0"></div>
+      <div class="fg" style="margin:0;"><label class="fl">💰 Gold</label><input type="number" class="fi" id="ce-go" placeholder="0" min="0"></div>
+      <div class="fg" style="margin:0;"><label class="fl">📚 Know</label><input type="number" class="fi" id="ce-kn" placeholder="0" min="0"></div>
+    </div>
+    <div style="font-size:.72rem;color:var(--tm);margin-bottom:.5rem;font-weight:700;text-transform:uppercase;">Completion Rewards</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px;">
+      <div class="fg" style="margin:0;"><label class="fl">XP to all heroes</label><input type="number" class="fi" id="ce-rxp" placeholder="50" min="0"></div>
+      <div class="fg" style="margin:0;"><label class="fl">Gold to kingdom</label><input type="number" class="fi" id="ce-rgo" placeholder="100" min="0"></div>
+    </div>
+    <button class="btn bro" style="width:100%;" onclick="activateCustEvent()">⚡ Activate Event</button>
+  </div>
+</div>
+<script>
+// ══════════ CONSTANTS ══════════
+const LVL=[0,25,60,110,180,275,400,560,760,1000,1300,1660,2080,2570,3140,3800,4560,5430,6420,7540,8800];
+function getLv(xp){for(let i=LVL.length-1;i>=0;i--)if(xp>=LVL[i])return i+1;return 1;}
+function xpNext(xp){const lv=getLv(xp);if(lv>=LVL.length)return{c:xp,n:0,p:100};const b=LVL[lv-1],nx=LVL[lv];return{c:xp-b,n:nx-b,p:Math.round(((xp-b)/(nx-b))*100)};}
+const CA={Scholar:{e:'📚',c:'rgba(59,130,246,.3)'},Explorer:{e:'🧭',c:'rgba(16,185,129,.3)'},Inventor:{e:'⚙️',c:'rgba(245,158,11,.3)'},Builder:{e:'🏗️',c:'rgba(239,68,68,.3)'},Historian:{e:'📜',c:'rgba(124,58,237,.3)'}};
+const CE={Caring:'💗',Thinker:'🧠',Communicator:'💬','Risk-Taker':'🎯',Inquirer:'🔍'};
+const TB={
+  1:[
+    {id:'castle',n:'Castle',e:'🏰',p:{top:'30%',left:'38%'},r:{stone:200,gold:150}},
+    {id:'library',n:'Library',e:'📚',p:{top:'18%',left:'65%'},r:{wood:100,knowledge:200}},
+    {id:'harbor',n:'Harbor',e:'⚓',p:{top:'62%',left:'14%'},r:{wood:150,stone:80}},
+    {id:'market',n:'Marketplace',e:'🏪',p:{top:'66%',left:'56%'},r:{gold:300,wood:100}},
+    {id:'farms',n:'Farms',e:'🌾',p:{top:'72%',left:'78%'},r:{stone:50,wood:200}},
+    {id:'obs',n:'Observatory',e:'🔭',p:{top:'10%',left:'20%'},r:{knowledge:300,gold:200}},
+  ],
+  2:[
+    {id:'wizard',n:'Wizard Tower',e:'🧙',p:{top:'22%',left:'44%'},r:{knowledge:400,stone:150}},
+    {id:'arena',n:'Arena',e:'🏟',p:{top:'65%',left:'48%'},r:{stone:350,gold:250}},
+    {id:'lighthouse',n:'Lighthouse',e:'🗼',p:{top:'55%',left:'8%'},r:{stone:200,wood:200}},
+    {id:'university',n:'University',e:'🎓',p:{top:'15%',left:'72%'},r:{knowledge:500,gold:300}},
+    {id:'gardens',n:'Royal Gardens',e:'🌳',p:{top:'72%',left:'28%'},r:{wood:400,knowledge:200}},
+  ],
+  3:[
+    {id:'dragonacad',n:'Dragon Academy',e:'🐉',p:{top:'25%',left:'38%'},r:{knowledge:600,gold:400}},
+    {id:'crystalmine',n:'Crystal Mines',e:'💎',p:{top:'68%',left:'18%'},r:{stone:700,wood:200}},
+    {id:'skyport',n:'Sky Port',e:'🎈',p:{top:'8%',left:'28%'},r:{wood:500,knowledge:300}},
+    {id:'palace',n:'Grand Palace',e:'🏯',p:{top:'30%',left:'58%'},r:{stone:500,gold:500,knowledge:200}},
+    {id:'hallheroes',n:'Hall of Heroes',e:'🏛',p:{top:'72%',left:'68%'},r:{knowledge:800,gold:600}},
+  ]
+};
+const EP={
+  common:[
+    {id:'flood',n:'Great Flood',e:'🌊',rarity:'common',desc:'Heavy rains flooded the harbor! Build flood barriers.',req:{wood:40,stone:20},reward:{gold:100,xpAll:50},impact:{harbor:-20}},
+    {id:'drought',n:'Dry Season',e:'☀️',rarity:'common',desc:'The farms are struggling. Dig new wells!',req:{stone:30,gold:50},reward:{gold:80,xpAll:30},impact:{farms:-15}},
+    {id:'bandits',n:'Bandit Raid',e:'⚔️',rarity:'common',desc:'Bandits attacked the marketplace! Repair the damage.',req:{wood:30,gold:80},reward:{gold:120,xpAll:40},impact:{market:-25}},
+    {id:'supplies',n:'Missing Supplies',e:'📦',rarity:'common',desc:'A supply wagon has vanished. Gather emergency resources!',req:{gold:60,knowledge:20},reward:{gold:90,xpAll:35},impact:{}},
+    {id:'goblins',n:'Goblin Mischief',e:'👺',rarity:'common',desc:'Goblins stole tools from the forge! Craft replacements.',req:{stone:25,wood:25},reward:{gold:75,xpAll:30},impact:{castle:-10}},
+  ],
+  rare:[
+    {id:'dragon',n:'Dragon Attack',e:'🐉',rarity:'rare',desc:'A dragon attacked the castle! Emergency repairs needed!',req:{stone:100,gold:150},reward:{gold:250,xpAll:100},impact:{castle:-40}},
+    {id:'quake',n:'Earthquake',e:'🌍',rarity:'rare',desc:'A tremor shook the kingdom! Multiple buildings damaged.',req:{stone:80,wood:60},reward:{gold:200,xpAll:80},impact:{castle:-20,harbor:-20,farms:-20}},
+    {id:'inspection',n:'Royal Inspection',e:'👑',rarity:'rare',desc:'The Royal Inspector is visiting! Make the kingdom shine.',req:{gold:100,knowledge:50},reward:{gold:300,xpAll:120},impact:{}},
+    {id:'pirates',n:'Pirate Blockade',e:'🏴‍☠️',rarity:'rare',desc:'Pirates blockaded the harbor! Fight them off!',req:{wood:80,gold:100},reward:{gold:280,xpAll:100},impact:{harbor:-35}},
+    {id:'fire',n:'Castle Fire',e:'🔥',rarity:'rare',desc:'Fire in the castle! Everyone must help douse the flames!',req:{stone:70,wood:50},reward:{gold:200,xpAll:90},impact:{castle:-45}},
+  ],
+  epic:[
+    {id:'prophecy',n:'Ancient Prophecy',e:'📜',rarity:'epic',desc:'An ancient prophecy awakens! Knowledge and bravery will fulfill it.',req:{knowledge:150,gold:200,stone:100},reward:{gold:500,xpAll:200},impact:{}},
+    {id:'eclipse',n:'The Great Eclipse',e:'🌑',rarity:'epic',desc:'The sun is dark! The Observatory must guide the kingdom.',req:{knowledge:200,gold:150},reward:{gold:450,xpAll:180},impact:{obs:-20}},
+    {id:'wizcrisis',n:'Wizard Crisis',e:'🧙',rarity:'epic',desc:'The kingdom wizard lost his memory! Gather knowledge to help.',req:{knowledge:300,gold:100},reward:{gold:600,xpAll:250},impact:{library:-30}},
+    {id:'lostciv',n:'Lost Civilization',e:'🗺️',rarity:'epic',desc:'Explorers found ancient ruins! Study them and bring back treasure.',req:{knowledge:250,stone:80,gold:120},reward:{gold:700,xpAll:300},impact:{}},
+  ]
+};
+const BD=[
+  {id:'b1',n:'Dragon of Fractions',e:'🐉',desc:'A beast who roars only in mathematics.',hp:500,maxHp:500,xpR:80,goldR:40,res:{knowledge:60}},
+  {id:'b2',n:'Grammar Goblin King',e:'👺',desc:'Tiny but terrible — scrambles words!',hp:300,maxHp:300,xpR:50,goldR:25,res:{knowledge:40}},
+  {id:'b3',n:'Volcano Titan',e:'🌋',desc:'Ancient guardian of the molten mountains.',hp:600,maxHp:600,xpR:100,goldR:50,res:{stone:80}},
+  {id:'b4',n:'Kraken of Geography',e:'🐙',desc:'Sea monster guarding ancient maps.',hp:450,maxHp:450,xpR:120,goldR:60,res:{wood:100}},
+  {id:'b5',n:'Time-Travel Pharaoh',e:'🏺',desc:'Ancient ruler lost in time.',hp:800,maxHp:800,xpR:150,goldR:80,res:{knowledge:120}},
+];
+const QB=[
+  {id:'q1',t:'Reading Quest',i:'📖',d:'Read 20 minutes and summarize what you learned.',r:{xp:3,gold:10,res:'knowledge',amt:20}},
+  {id:'q2',t:'Math Quest',i:'🔢',d:'Complete 10 math problems without errors.',r:{xp:5,gold:15,res:'stone',amt:20}},
+  {id:'q3',t:'Geography Quest',i:'🌍',d:'Label 5 countries on a map from memory.',r:{xp:3,gold:10,res:'knowledge',amt:20}},
+  {id:'q4',t:'Science Quest',i:'🔬',d:'Describe the life cycle of a plant with diagrams.',r:{xp:5,gold:20,res:'wood',amt:20}},
+  {id:'q5',t:'Kindness Quest',i:'💗',d:'Do something kind for a classmate and share what happened.',r:{xp:2,gold:10}},
+  {id:'q6',t:'Art Quest',i:'🎨',d:'Create artwork representing your kingdom character.',r:{xp:3,gold:15,res:'wood',amt:20}},
+  {id:'q7',t:'History Quest',i:'📜',d:'Research a historical event and present 3 key facts.',r:{xp:5,gold:15,res:'knowledge',amt:20}},
+  {id:'q8',t:'Code Quest',i:'💻',d:'Complete a 10-minute coding activity.',r:{xp:5,gold:20,res:'stone',amt:20}},
+  {id:'q9',t:'Writing Quest',i:'✍️',d:'Write a short story set in our kingdom world.',r:{xp:5,gold:20,res:'knowledge',amt:20}},
+];
+const SI=[
+  {id:'s1',n:'XP Boost Scroll',i:'📜',cost:40,d:'Double XP from your next quest!'},
+  {id:'s2',n:'Stone Package',i:'🪨',cost:30,d:'Add 50 Stone to the Kingdom.'},
+  {id:'s3',n:'Wood Bundle',i:'🪵',cost:30,d:'Add 50 Wood to the Kingdom.'},
+  {id:'s4',n:'Knowledge Tome',i:'📚',cost:35,d:'Add 50 Knowledge to the Kingdom.'},
+  {id:'s5',n:'Royal Banner',i:'🚩',cost:100,d:'Feature your hero on the map for a week!'},
+  {id:'s6',n:'Time Crystal',i:'💎',cost:150,d:'Legendary! Grants 25 XP instantly!'},
+  {id:'s7',n:'Healing Potion',i:'🧪',cost:25,d:'Restore 30 Durability to a damaged building.'},
+  {id:'s8',n:'Alchemist Flask',i:'⚗️',cost:35,d:'Convert 30 Wood into 30 Stone.'},
+];
+
+// ══════════ DATA LAYER ══════════
+const gls=k=>localStorage.getItem(k);
+const sls=(k,v)=>localStorage.setItem(k,v);
+function ld(){return{
+  students:JSON.parse(gls('k2_s')||'[]'),
+  kingdom:JSON.parse(gls('k2_k')||JSON.stringify({res:{stone:0,wood:0,gold:0,knowledge:0},buildings:{},treasury:0,tier:1})),
+  quests:JSON.parse(gls('k2_q')||'{}'),
+  bosses:JSON.parse(gls('k2_b')||'{}'),
+  customQ:JSON.parse(gls('k2_cq')||'[]'),
+  event:JSON.parse(gls('k2_ev')||'null'),
+  awards:JSON.parse(gls('k2_aw')||'[]'),
+  hof:JSON.parse(gls('k2_hof')||'[]'),
+  lastLogin:gls('k2_ll')||'',
+  streak:parseInt(gls('k2_str')||'0'),
+  weekXP:JSON.parse(gls('k2_wxp')||'{}'),
+  lastWkXP:JSON.parse(gls('k2_lwxp')||'{}'),
+  lastAwardWk:gls('k2_law')||'',
+  cbossId:gls('k2_cbid')||'b1',
+  cbossHP:parseInt(gls('k2_cbhp')||'0'),
+  dailyClaimed:gls('k2_dc')===getTodayKey(),
+};}
+function sv(D){
+  sls('k2_s',JSON.stringify(D.students));sls('k2_k',JSON.stringify(D.kingdom));
+  sls('k2_q',JSON.stringify(D.quests));sls('k2_b',JSON.stringify(D.bosses));
+  sls('k2_cq',JSON.stringify(D.customQ));sls('k2_ev',JSON.stringify(D.event));
+  sls('k2_aw',JSON.stringify(D.awards));sls('k2_hof',JSON.stringify(D.hof));
+  sls('k2_ll',D.lastLogin);sls('k2_str',D.streak);
+  sls('k2_wxp',JSON.stringify(D.weekXP));sls('k2_lwxp',JSON.stringify(D.lastWkXP));
+  sls('k2_law',D.lastAwardWk);sls('k2_cbid',D.cbossId);sls('k2_cbhp',D.cbossHP);
+  if(D.dailyClaimed)sls('k2_dc',getTodayKey());
+}
+let D=ld();
+function getWkKey(){const d=new Date(),j=new Date(d.getFullYear(),0,1);return d.getFullYear()+'W'+Math.ceil((((d-j)/86400000)+j.getDay()+1)/7);}
+function getTodayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function getDow(){return new Date().getDay();}
+
+// ══════════ NAV & PIN ══════════
+let pinBuf='',pinMode='unlock',tOpen=false;
+function nav(id,e){
+  if(id!=='teacher'&&tOpen){tOpen=false;document.getElementById('ttab').textContent='🔒 Teacher';}
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nt').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const ev=e||event;if(ev&&ev.target)ev.target.classList.add('active');
+  rPage(id);
+}
+function teacherClick(e){
+  if(tOpen){nav('teacher',e);return;}
+  const sv=gls('k2_pin');
+  if(!sv){pinMode='setup';document.getElementById('pico').textContent='🔑';document.getElementById('ptitle').textContent='Set Teacher PIN';document.getElementById('psub').textContent='Create a secret 4-digit PIN!';}
+  else{pinMode='unlock';document.getElementById('pico').textContent='🔐';document.getElementById('ptitle').textContent='Teacher Access';document.getElementById('psub').textContent='Enter your 4-digit PIN.';}
+  pinBuf='';updPD();document.getElementById('phint').textContent='';openModal('m-pin');
+}
+function pk(d){if(pinBuf.length>=4)return;pinBuf+=d;updPD();if(pinBuf.length===4)setTimeout(ps,180);}
+function pc(){pinBuf=pinBuf.slice(0,-1);updPD();}
+function updPD(st){for(let i=0;i<4;i++){const d=document.getElementById('pd'+i);d.className='pdot';if(st==='e')d.classList.add('e');else if(i<pinBuf.length)d.classList.add('f');}}
+function ps(){
+  if(pinBuf.length<4){document.getElementById('phint').textContent='Enter all 4 digits.';return;}
+  const saved=gls('k2_pin');
+  if(pinMode==='setup'){sls('k2_pin',pinBuf);tOpen=true;closeModal('m-pin');document.getElementById('ttab').textContent='🎓 Teacher';toast('🔑 PIN set! Dashboard locked for students.');nav('teacher',{target:document.getElementById('ttab')});}
+  else if(pinBuf===saved){tOpen=true;closeModal('m-pin');document.getElementById('ttab').textContent='🎓 Teacher';nav('teacher',{target:document.getElementById('ttab')});}
+  else{pinBuf='';updPD('e');document.getElementById('phint').textContent='❌ Wrong PIN.';setTimeout(()=>updPD(),600);}
+}
+function rPage(id){
+  const m={kingdom:rKingdom,heroes:rHeroes,events:rEvents,quests:rQuests,bosses:rBosses,awards:rAwards,store:rStore,teacher:rTeacher};
+  if(m[id])m[id]();
+}
+
+// ══════════ AUTO SYSTEMS ══════════
+function autoRun(){checkLogin();checkEvent();checkAwards();}
+function checkLogin(){
+  const today=getTodayKey();if(D.lastLogin===today)return;
+  const y=new Date();y.setDate(y.getDate()-1);const yk=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+  D.streak=D.lastLogin===yk?(D.streak||0)+1:1;D.lastLogin=today;sv(D);
+}
+function checkEvent(){
+  const wk=getWkKey();
+  if(!D.event||D.event.weekKey!==wk){if(getDow()>=1)genEvent(wk);}
+}
+function genEvent(wk){
+  const r=Math.random();
+  const pool=r<0.6?EP.common:r<0.9?EP.rare:EP.epic;
+  const ev=pool[Math.floor(Math.random()*pool.length)];
+  D.event={...ev,weekKey:wk,completed:false,progress:{stone:0,wood:0,gold:0,knowledge:0}};
+  applyImpact(ev.impact||{});sv(D);
+}
+function applyImpact(imp){
+  Object.entries(imp).forEach(([bid,dmg])=>{
+    if(!D.kingdom.buildings[bid])D.kingdom.buildings[bid]={spent:{},dur:100};
+    const b=D.kingdom.buildings[bid];if(b.dur===undefined)b.dur=100;
+    const bDef=getAllB().find(x=>x.id===bid);if(!bDef)return;
+    const totR=Object.values(bDef.r).reduce((a,c)=>a+c,0);
+    const totS=Object.values(b.spent||{}).reduce((a,c)=>a+c,0);
+    if(Math.min(100,Math.round(totS/totR*100))>=100)b.dur=Math.max(0,(b.dur||100)+dmg);
+  });
+}
+function checkAwards(){
+  if(getDow()<5||D.lastAwardWk===getWkKey())return;
+  if(!D.students||D.students.length<2)return;
+  const awards=calcAutoAwards();
+  if(!awards.length)return;
+  D.lastAwardWk=getWkKey();
+  D.hof=[...awards.map(a=>({...a,wk:getWkKey(),date:new Date().toLocaleDateString()})),...(D.hof||[])].slice(0,100);
+  D.lastWkXP={...D.weekXP};D.weekXP={};
+  D.students.forEach(s=>{s.weeklyQ=0;s.weeklyRes=0;s.weeklyHelp=0;});
+  sv(D);
+}
+function calcAutoAwards(){
+  if(!D.students||D.students.length<2)return[];
+  const wx=D.weekXP||{},lw=D.lastWkXP||{};
+  const awards=[];
+  const xc=D.students.reduce((a,s)=>(wx[s.name]||0)>(wx[a.name]||0)?s:a,D.students[0]);
+  awards.push({type:'Quest Master',icon:'📜',winner:xc.name,note:'Most XP this week'});
+  let bi=null,bp=0;
+  D.students.forEach(s=>{const n=wx[s.name]||0,p=lw[s.name]||1;const pct=p>0?((n-p)/p)*100:n>0?100:0;if(pct>bp){bp=pct;bi=s;}});
+  if(bi)awards.push({type:'Most Improved',icon:'📈',winner:bi.name,note:`+${Math.round(bp)}% growth`});
+  const rc=D.students.reduce((a,s)=>(s.weeklyRes||0)>(a.weeklyRes||0)?s:a,D.students[0]);
+  if(rc.weeklyRes>0)awards.push({type:'Resource Collector',icon:'⛏️',winner:rc.name,note:'Most resources gathered'});
+  const hc=D.students.reduce((a,s)=>(s.weeklyHelp||0)>(a.weeklyHelp||0)?s:a,D.students[0]);
+  if(hc.weeklyHelp>0)awards.push({type:'Most Helpful',icon:'🤝',winner:hc.name,note:'Most helpful actions'});
+  return awards;
+}
+function getEvTimer(){
+  const now=new Date(),fri=new Date(now);
+  fri.setDate(fri.getDate()+(5-now.getDay()+7)%7);fri.setHours(15,0,0,0);
+  const diff=fri-now;if(diff<=0)return'Ends today!';
+  const d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000);
+  return`${d}d ${h}h left`;
+}
+function getAllB(){const t=D.kingdom.tier||1;let a=[];for(let i=1;i<=t;i++)a=[...a,...(TB[i]||[])];return a;}
+
+// ══════════ KINGDOM PAGE ══════════
+function rKingdom(){rTierBdg();rResDsp();rKMap();rLB('xp');rAchGal();rWkProg();rDailyBonus();rEvMini();}
+function rTierBdg(){
+  const t=D.kingdom.tier||1,b=document.getElementById('ktbdg'),ml=document.getElementById('maptlbl');
+  const nm={1:'The Founding',2:'The Expanding Realm',3:'The Grand Empire'};
+  const cl={1:'t1',2:'t2',3:'t3'};const st={1:'⭐',2:'🌟',3:'👑'};
+  if(b){b.className='tbdg '+cl[t];b.textContent=`${st[t]} Tier ${t}`;}
+  if(ml)ml.textContent=`Tier ${t}: ${nm[t]||'The Legendary Age'}`;
+}
+function rResDsp(){
+  const r=D.kingdom.res||{};const ic={stone:'🪨',wood:'🪵',gold:'💰',knowledge:'📚'};
+  document.getElementById('resdisplay').innerHTML=Object.entries(r).map(([k,v])=>
+    `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:rgba(0,0,0,.2);border-radius:7px;border:1px solid rgba(255,255,255,.05);margin-bottom:5px;">
+      <span style="font-size:1.1rem;">${ic[k]}</span><span style="flex:1;font-weight:700;font-size:.8rem;">${k.charAt(0).toUpperCase()+k.slice(1)}</span>
+      <span style="font-family:'Orbitron',monospace;font-size:.8rem;color:var(--go);">${v}</span>
+    </div>`).join('');
+}
+function rKMap(){
+  const map=document.getElementById('kmap');map.querySelectorAll('.bs').forEach(e=>e.remove());
+  getAllB().forEach(b=>{
+    const bd=D.kingdom.buildings[b.id]||{spent:{},dur:100};
+    const tR=Object.values(b.r).reduce((a,c)=>a+c,0);
+    const tS=Object.values(bd.spent||{}).reduce((a,c)=>a+c,0);
+    const pct=Math.min(100,Math.round(tS/tR*100));const dur=bd.dur===undefined?100:bd.dur;
+    const built=pct>=100;const dc=dur>70?'var(--em)':dur>40?'var(--go)':'var(--cr)';
+    const el=document.createElement('div');el.className='bs';Object.assign(el.style,b.p);
+    el.innerHTML=`<span class="bi" style="${built?'':'filter:grayscale(.8) opacity(.4);'}">${b.e}</span>
+      <div class="bl" style="color:${built?'var(--gol)':'var(--tm)'}">${b.n}</div>
+      <div class="bpw"><div class="bpf" style="width:${pct}%"></div></div>
+      ${built?`<div class="bdw"><div class="bdf" style="width:${dur}%;background:${dc};"></div></div>`:''}`;
+    el.onclick=()=>openContribute();map.appendChild(el);
+  });
+}
+let lbCat='xp';
+function rLB(cat){
+  const el=document.getElementById('lblist');
+  if(!D.students||!D.students.length){el.innerHTML='<p style="color:var(--tm);font-size:.82rem;text-align:center;padding:.875rem;">No heroes yet.</p>';return;}
+  let s=[...D.students];
+  const lw=D.lastWkXP||{};
+  if(cat==='xp')s.sort((a,b)=>b.xp-a.xp);
+  else if(cat==='helpful')s.sort((a,b)=>(b.weeklyHelp||0)-(a.weeklyHelp||0));
+  else if(cat==='quests')s.sort((a,b)=>(b.weeklyQ||0)-(a.weeklyQ||0));
+  else if(cat==='improved')s.sort((a,b)=>(b.xp-(lw[b.name]||0))-(a.xp-(lw[a.name]||0)));
+  else if(cat==='resources')s.sort((a,b)=>(b.weeklyRes||0)-(a.weeklyRes||0));
+  s=s.slice(0,8);
+  el.innerHTML=s.map((s,i)=>{
+    let v=cat==='xp'?s.xp+' XP':cat==='helpful'?(s.weeklyHelp||0)+' acts':cat==='quests'?(s.weeklyQ||0)+' done':cat==='improved'?'+'+(s.xp-(lw[s.name]||0))+' XP':(s.weeklyRes||0)+' res';
+    return`<div class="lbr"><span class="lbrnk ${i<3?'r'+(i+1):''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</span>
+      <span style="flex:1;font-weight:700;font-size:.85rem;">${s.name} <span class="cb ${s.cls}">${s.cls}</span></span>
+      <span style="font-family:'Orbitron',monospace;font-size:.75rem;color:var(--eml);">${v}</span></div>`;
+  }).join('');
+}
+function setLB(cat,btn){
+  lbCat=cat;document.querySelectorAll('#lbtabs .btn').forEach(b=>{b.style.borderColor='';b.style.color='';});
+  btn.style.borderColor='rgba(245,158,11,.4)';btn.style.color='var(--go)';rLB(cat);
+}
+function rAchGal(){
+  const cats=['Caring','Thinker','Communicator','Risk-Taker','Inquirer'];
+  const cnts={};cats.forEach(c=>{cnts[c]=0;});
+  (D.students||[]).flatMap(s=>s.achievements||[]).forEach(a=>{if(cnts[a.cat]!==undefined)cnts[a.cat]++;});
+  document.getElementById('achgal').innerHTML=cats.map(c=>
+    `<div style="text-align:center;background:rgba(0,0,0,.2);border-radius:8px;padding:10px 14px;border:1px solid rgba(255,255,255,.05);">
+      <div style="font-size:1.5rem;">${CE[c]}</div>
+      <div style="font-size:.65rem;font-weight:700;color:var(--tm);text-transform:uppercase;">${c}</div>
+      <div style="font-family:'Orbitron',monospace;font-size:1rem;color:var(--go);">${cnts[c]}</div>
+    </div>`).join('');
+}
+function rWkProg(){
+  const total=Object.values(D.weekXP||{}).reduce((a,c)=>a+c,0);
+  const qDone=Object.keys(D.quests||{}).filter(k=>D.quests[k]).length;
+  document.getElementById('wkprog').innerHTML=`
+    <div style="font-size:.7rem;color:var(--tm);margin-bottom:.3rem;">Class XP this week: <b style="color:var(--eml);">${total}</b></div>
+    <div class="pb" style="height:7px;margin-bottom:.5rem;"><div class="pf" style="width:${Math.min(100,total/5)}%;"></div></div>
+    <div style="font-size:.72rem;color:var(--tm);">📜 ${qDone} quests completed · 🔥 ${D.streak||1} day streak</div>`;
+}
+function rDailyBonus(){
+  const wrap=document.getElementById('dbwrap');
+  if(D.dailyClaimed){wrap.innerHTML='';return;}
+  const str=D.streak||1,bonus=Math.min(str*2,20);
+  wrap.innerHTML=`<div class="db">
+    <div style="font-size:1.6rem;margin-bottom:.3rem;">🎁</div>
+    <div style="font-family:'MedievalSharp',serif;font-size:.95rem;color:var(--go);margin-bottom:.2rem;">Daily Login Bonus — Day ${str} Streak!</div>
+    <div style="font-size:.78rem;color:var(--tm);margin-bottom:.75rem;">Your heroes are ready for adventure!</div>
+    <button class="btn bgo bsm" onclick="claimBonus()">🎁 Claim +${bonus} Gold to Treasury</button>
+  </div>`;
+}
+function claimBonus(){
+  const bonus=Math.min((D.streak||1)*2,20);
+  D.kingdom.treasury=(D.kingdom.treasury||0)+bonus;D.dailyClaimed=true;sv(D);
+  document.getElementById('dbwrap').innerHTML=`<div style="font-size:.8rem;color:var(--eml);padding:.4rem 0;">✅ Claimed! +${bonus} Gold. Streak: ${D.streak} days 🔥</div>`;
+  toast(`🎁 Daily bonus! +${bonus} Gold. ${D.streak} day streak!`);
+}
+function rEvMini(){
+  const wrap=document.getElementById('evmini');
+  if(!D.event||D.event.completed){wrap.innerHTML='';return;}
+  const ev=D.event;
+  const pt=Object.values(ev.progress||{}).reduce((a,c)=>a+c,0);
+  const rt=Object.values(ev.req||{}).reduce((a,c)=>a+c,0);
+  const pct=rt>0?Math.min(100,Math.round(pt/rt*100)):0;
+  const rc={common:'rgba(59,130,246,.4)',rare:'rgba(124,58,237,.5)',epic:'rgba(245,158,11,.6)'}[ev.rarity];
+  wrap.innerHTML=`<div style="background:rgba(0,0,0,.3);border:1px solid ${rc};border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:12px;">
+    <span style="font-size:1.8rem;">${ev.e}</span>
+    <div style="flex:1;">
+      <div style="font-family:'MedievalSharp',serif;font-size:.85rem;color:var(--gol);">${ev.n} <span style="font-size:.6rem;color:var(--tm);text-transform:uppercase;">[${ev.rarity}]</span></div>
+      <div class="pb" style="height:5px;margin-top:4px;"><div class="pf go" style="width:${pct}%"></div></div>
+      <div style="font-size:.65rem;color:var(--tm);margin-top:2px;">${pct}% resolved · ${getEvTimer()}</div>
+    </div>
+    <button class="btn bsm bro" onclick="nav('events',{target:document.querySelector('.nt:nth-child(3)')})">View →</button>
+  </div>`;
+}
+
+// ══════════ EVENTS PAGE ══════════
+function rEvents(){
+  const el=document.getElementById('evfull');
+  if(!D.event){el.innerHTML=`<div style="text-align:center;padding:3rem;color:var(--tm);"><div style="font-size:3rem;margin-bottom:1rem;">⚡</div><div style="font-family:'MedievalSharp',serif;font-size:1.2rem;color:var(--go);margin-bottom:.5rem;">No Active Event</div><p>Events generate automatically every Monday!</p></div>`;return;}
+  const ev=D.event;const ic={stone:'🪨',wood:'🪵',gold:'💰',knowledge:'📚'};
+  const pt=Object.values(ev.progress||{}).reduce((a,c)=>a+c,0);
+  const rt=Object.values(ev.req||{}).reduce((a,c)=>a+c,0);
+  const pct=rt>0?Math.min(100,Math.round(pt/rt*100)):0;
+  const rcls={common:'evc-c',rare:'evc-r',epic:'evc-e'}[ev.rarity]||'evc-c';
+  const rclr={common:'#93c5fd',rare:'#c4b5fd',epic:'var(--gol)'}[ev.rarity];
+  let rqH='';
+  Object.entries(ev.req||{}).forEach(([k,v])=>{
+    const pg=Math.min(ev.progress[k]||0,v),pp=Math.round(pg/v*100);
+    rqH+=`<div style="margin-bottom:.6rem;"><div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:3px;">
+      <span>${ic[k]||k} ${k.charAt(0).toUpperCase()+k.slice(1)}</span>
+      <span style="font-family:'Orbitron',monospace;color:var(--go);">${pg} / ${v}</span></div>
+      <div class="pb" style="height:7px;"><div class="pf go" style="width:${pp}%"></div></div></div>`;
+  });
+  const rwH=Object.entries(ev.reward||{}).map(([k,v])=>k==='gold'?`<span class="pill g">💰 <b>${v} Gold</b></span>`:k==='xpAll'?`<span class="pill x">⚡ <b>+${v} XP</b> all heroes</span>`:'').join(' ');
+  el.innerHTML=`<div class="evc ${rcls}">
+    <div style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:${rclr};margin-bottom:.4rem;">${{common:'⚔️ Common',rare:'💜 Rare',epic:'🌟 Epic'}[ev.rarity]} Event</div>
+    <div style="font-size:3rem;margin-bottom:.5rem;">${ev.e}</div>
+    <div style="font-family:'MedievalSharp',serif;font-size:1.3rem;color:var(--go);margin-bottom:.3rem;">${ev.n}</div>
+    <div style="font-size:.82rem;color:var(--tm);line-height:1.65;margin-bottom:1rem;">${ev.desc}</div>
+    <div class="dv"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div>
+        <div style="font-size:.72rem;font-weight:700;color:var(--tm);text-transform:uppercase;margin-bottom:.5rem;">Requirements</div>
+        ${rqH}
+        <div style="margin-top:.75rem;">
+          <div style="font-size:.72rem;font-weight:700;color:var(--tm);text-transform:uppercase;margin-bottom:.4rem;">Overall: ${pct}% · ${getEvTimer()}</div>
+          <div class="pb" style="height:10px;"><div class="pf go" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:.72rem;font-weight:700;color:var(--tm);text-transform:uppercase;margin-bottom:.5rem;">Rewards</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem;">${rwH}</div>
+        ${ev.completed?`<div style="color:var(--eml);font-family:'MedievalSharp',serif;">✅ Complete! Rewards claimed.</div>`:
+        `<button class="btn bem" style="width:100%;margin-bottom:8px;" onclick="contribEv()">⚒ Contribute Resources</button>
+         ${pct>=100?`<button class="btn bgo" style="width:100%;" onclick="completeEvent()">🎉 Claim Rewards!</button>`:''}`}
+      </div>
+    </div>
+  </div>`;
+}
+function contribEv(){
+  if(!D.event||D.event.completed){toast('No active event!','d');return;}
+  const ev=D.event,res=D.kingdom.res;let done=false;
+  Object.entries(ev.req||{}).forEach(([k,v])=>{
+    const pg=ev.progress[k]||0,rem=v-pg;
+    if(rem<=0||(res[k]||0)<=0)return;
+    const give=Math.min(rem,res[k]);res[k]-=give;ev.progress[k]=pg+give;done=true;
+  });
+  if(!done){toast('Not enough matching resources!','d');return;}
+  sv(D);rEvents();rResDsp();
+  const pt=Object.values(ev.progress).reduce((a,c)=>a+c,0);
+  const rt=Object.values(ev.req).reduce((a,c)=>a+c,0);
+  const pct=Math.min(100,Math.round(pt/rt*100));
+  toast(`⚒ Contributed! (${pct}% complete)`);
+  if(pct>=100)toast('🎉 Requirements met! Claim your rewards!');
+}
+function completeEvent(){
+  if(!D.event)return;const ev=D.event;
+  if(ev.reward){
+    if(ev.reward.gold)D.kingdom.res.gold=(D.kingdom.res.gold||0)+ev.reward.gold;
+    if(ev.reward.xpAll&&D.students)D.students.forEach(s=>{s.xp=(s.xp||0)+ev.reward.xpAll;D.weekXP[s.name]=(D.weekXP[s.name]||0)+ev.reward.xpAll;});
+  }
+  ev.completed=true;sv(D);rEvents();rResDsp();toast('🎉 Event complete! Rewards distributed!','s');
+}
+function forceEvent(){D.event=null;genEvent(getWkKey());sv(D);rEvents();rEvMini();toast('🎲 New event generated!');}
+function activateCustEvent(){
+  const n=document.getElementById('cen').value.trim(),d=document.getElementById('ced').value.trim();
+  if(!n||!d){toast('Add name and description!','d');return;}
+  const r=document.getElementById('cer').value,em=document.getElementById('cee').value.trim()||'⚡';
+  const req={};
+  [['ce-st','stone'],['ce-wd','wood'],['ce-go','gold'],['ce-kn','knowledge']].forEach(([id,k])=>{const v=parseInt(document.getElementById(id).value)||0;if(v>0)req[k]=v;});
+  const rxp=parseInt(document.getElementById('ce-rxp').value)||0,rgo=parseInt(document.getElementById('ce-rgo').value)||0;
+  D.event={id:'cust_'+Date.now(),n,e:em,rarity:r,desc:d,req,reward:{...(rxp?{xpAll:rxp}:{}),...(rgo?{gold:rgo}:{})},impact:{},weekKey:getWkKey(),completed:false,progress:{stone:0,wood:0,gold:0,knowledge:0}};
+  sv(D);closeModal('m-cev');rEvents();rEvMini();toast(`⚡ Event "${n}" activated!`);
+}
+
+// ══════════ HEROES PAGE ══════════
+function rHeroes(){
+  const g=document.getElementById('hgrid');
+  if(!D.students||!D.students.length){g.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:3.5rem;"><div style="font-size:2.5rem;margin-bottom:.875rem;">⚔️</div><div style="font-family:'MedievalSharp',serif;font-size:1.1rem;margin-bottom:.75rem;">No Heroes Yet!</div><button class="btn bgo" onclick="openModal('m-addh')">+ Enroll First Hero</button></div>`;return;}
+  g.innerHTML=D.students.map((s,i)=>{
+    const av=CA[s.cls]||CA.Scholar,lv=getLv(s.xp),xi=xpNext(s.xp);
+    return`<div class="sc" onclick="showHD(${i})">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;">
+        <div class="sav" style="background:${av.c};">${av.e}</div>
+        <span class="cb ${s.cls}">${s.cls}</span>
+      </div>
+      <div style="font-family:'MedievalSharp',serif;font-size:.95rem;margin-bottom:2px;">${s.name}</div>
+      <div style="font-size:.72rem;color:var(--tm);margin-bottom:7px;">Level ${lv} Hero</div>
+      <div style="margin-bottom:.4rem;"><div style="display:flex;justify-content:space-between;font-size:.65rem;color:var(--tm);margin-bottom:3px;"><span>XP</span><span>${xi.c}/${xi.n}</span></div>
+        <div class="pb"><div class="pf" style="width:${xi.p}%"></div></div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <span class="pill x">XP <b>${s.xp}</b></span><span class="pill g">💰 <b>${s.gold}</b></span><span class="pill lv">Lv <b>${lv}</b></span>
+      </div>
+      ${(s.achievements||[]).length?`<div style="margin-top:7px;display:flex;flex-wrap:wrap;gap:3px;">${(s.achievements||[]).slice(-3).map(a=>`<span class="ab ${a.cat}">${a.cat}</span>`).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function showHD(idx){
+  const s=D.students[idx];if(!s)return;
+  const av=CA[s.cls]||CA.Scholar,lv=getLv(s.xp),xi=xpNext(s.xp),achs=s.achievements||[];
+  document.getElementById('hdcont').innerHTML=`
+    <div style="display:flex;align-items:center;gap:.875rem;margin-bottom:1.25rem;">
+      <div class="sav" style="background:${av.c};width:58px;height:58px;font-size:1.5rem;">${av.e}</div>
+      <div><div style="font-family:'MedievalSharp',serif;font-size:1.3rem;color:var(--go);">${s.name}</div>
+        <div style="display:flex;gap:6px;margin-top:3px;"><span class="cb ${s.cls}">${s.cls}</span><span class="pill lv">Level <b>${lv}</b></span></div></div>
+    </div>
+    <div class="g3" style="gap:7px;margin-bottom:.875rem;">
+      <div style="background:rgba(0,0,0,.2);border-radius:8px;padding:8px;text-align:center;border:1px solid rgba(16,185,129,.2);">
+        <div style="font-size:.6rem;color:var(--tm);text-transform:uppercase;">XP</div><div style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--eml);">${s.xp}</div></div>
+      <div style="background:rgba(0,0,0,.2);border-radius:8px;padding:8px;text-align:center;border:1px solid rgba(245,158,11,.2);">
+        <div style="font-size:.6rem;color:var(--tm);text-transform:uppercase;">Gold</div><div style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--go);">${s.gold}</div></div>
+      <div style="background:rgba(0,0,0,.2);border-radius:8px;padding:8px;text-align:center;border:1px solid rgba(124,58,237,.2);">
+        <div style="font-size:.6rem;color:var(--tm);text-transform:uppercase;">Badges</div><div style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--pul);">${achs.length}</div></div>
+    </div>
+    <div style="margin-bottom:.875rem;"><div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--tm);margin-bottom:3px;"><span>XP to Level ${lv+1}</span><span>${xi.c}/${xi.n}</span></div>
+      <div class="pb" style="height:9px;"><div class="pf" style="width:${xi.p}%"></div></div></div>
+    <div style="margin-bottom:.875rem;"><div style="font-family:'MedievalSharp',serif;font-size:.85rem;color:var(--go);margin-bottom:6px;">🏅 Achievements (${achs.length})</div>
+      ${achs.length?`<div style="display:flex;flex-wrap:wrap;gap:5px;">${achs.map(a=>`<span class="ab ${a.cat}">${CE[a.cat]} ${a.name||a.cat}</span>`).join('')}</div>`:'<p style="color:var(--tm);font-size:.78rem;">No achievements yet!</p>'}</div>
+    <button class="btn bre bsm" onclick="rmHero(${idx})">🗑 Remove Hero</button>`;
+  openModal('m-hd');
+}
+function addHero(){
+  const n=document.getElementById('nsn').value.trim(),c=document.getElementById('nsc').value;
+  if(!n){toast('Enter a hero name!','d');return;}
+  D.students.push({name:n,cls:c,xp:0,gold:0,achievements:[],weeklyQ:0,weeklyRes:0,weeklyHelp:0});
+  sv(D);closeModal('m-addh');document.getElementById('nsn').value='';rHeroes();updTSels();toast(`⚔️ ${n} the ${c} joined!`);
+}
+function rmHero(idx){
+  const s=D.students[idx];if(!confirm(`Remove ${s.name}?`))return;
+  D.students.splice(idx,1);sv(D);closeModal('m-hd');rHeroes();updTSels();toast(`${s.name} left.`,'d');
+}
+
+// ══════════ QUESTS PAGE ══════════
+function rQuests(){
+  const all=[...QB,...(D.customQ||[])];
+  document.getElementById('qgrid').innerHTML=all.map(q=>{
+    const dn=D.quests[q.id],isC=!!q.custom;
+    return`<div class="qc ${dn?'dn':''} ${isC?'cq':''}">
+      ${isC?`<div style="font-size:.6rem;color:var(--pul);font-weight:700;text-transform:uppercase;margin-bottom:5px;">⭐ Teacher Quest</div>`:''}
+      <div style="font-size:1.6rem;margin-bottom:6px;">${q.i||'📋'}</div>
+      <div style="font-family:'MedievalSharp',serif;font-size:.88rem;color:var(--gol);margin-bottom:3px;">${q.t}</div>
+      <div style="font-size:.75rem;color:var(--tm);line-height:1.5;margin-bottom:8px;">${q.d}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+        ${q.r.xp?`<span class="pill x" style="font-size:.62rem;">+${q.r.xp} XP</span>`:''}
+        ${q.r.gold?`<span class="pill g" style="font-size:.62rem;">💰${q.r.gold}</span>`:''}
+        ${q.r.res?`<span class="pill" style="font-size:.62rem;">+${q.r.amt||20} ${q.r.res}</span>`:''}
+      </div>
+      ${!dn?`<button class="btn bem bsm" style="width:100%;" onclick="doQ('${q.id}')">⚔️ Complete</button>`:''}
+    </div>`;
+  }).join('');
+}
+function doQ(qid){
+  if(!D.students||!D.students.length){toast('Add heroes first!','d');return;}
+  const all=[...QB,...(D.customQ||[])];const q=all.find(x=>x.id===qid);if(!q)return;
+  D.quests[qid]=true;const s=D.students[0];
+  if(q.r.xp){s.xp=(s.xp||0)+q.r.xp;D.weekXP[s.name]=(D.weekXP[s.name]||0)+q.r.xp;}
+  if(q.r.gold)s.gold=(s.gold||0)+q.r.gold;
+  if(q.r.res){D.kingdom.res[q.r.res]=(D.kingdom.res[q.r.res]||0)+(q.r.amt||20);s.weeklyRes=(s.weeklyRes||0)+(q.r.amt||20);}
+  s.weeklyQ=(s.weeklyQ||0)+1;sv(D);rQuests();toast(`📜 Quest done! +${q.r.xp||0} XP${q.r.gold?`, 💰${q.r.gold}`:''}`);
+}
+
+// ══════════ BOSSES PAGE ══════════
+function rBosses(){
+  const cbid=D.cbossId||'b1',cb=BD.find(b=>b.id===cbid)||BD[0];
+  let chp=D.cbossHP;if(!chp||chp>cb.maxHp)chp=cb.maxHp;
+  const cpct=Math.round((chp/cb.maxHp)*100),cdef=chp<=0;
+  document.getElementById('clsboss').innerHTML=`
+    <div style="background:linear-gradient(135deg,rgba(30,0,50,.9),rgba(50,0,20,.7));border:2px solid rgba(220,38,38,.4);border-radius:14px;padding:1.5rem;text-align:center;">
+      <div style="font-size:.7rem;color:#fca5a5;text-transform:uppercase;font-weight:700;letter-spacing:.1em;margin-bottom:.4rem;">🐉 Class Boss — Everyone Fights Together!</div>
+      <div style="font-size:3.5rem;margin:.5rem 0;">${cb.e}</div>
+      <div style="font-family:'MedievalSharp',serif;font-size:1.4rem;color:#fca5a5;margin-bottom:.3rem;">${cb.n}</div>
+      <div style="font-size:.78rem;color:var(--tm);margin-bottom:.875rem;">${cb.desc}</div>
+      <div style="max-width:400px;margin:0 auto .875rem;">
+        <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--tm);margin-bottom:4px;"><span>Boss HP</span><span style="font-family:'Orbitron',monospace;color:#fca5a5;">${cdef?'DEFEATED':chp+' / '+cb.maxHp}</span></div>
+        <div style="height:14px;background:rgba(255,255,255,.06);border-radius:7px;overflow:hidden;border:1px solid rgba(220,38,38,.2);">
+          <div style="height:100%;background:linear-gradient(90deg,#7f1d1d,var(--cr),#ff6b6b);border-radius:7px;width:${cpct}%;transition:width .8s;"></div>
+        </div>
+      </div>
+      ${cdef?`<div style="color:var(--eml);font-family:'MedievalSharp',serif;font-size:1.1rem;margin-bottom:.875rem;">🎉 VICTORY! Class defeated ${cb.n}!</div>
+        <button class="btn bem" onclick="nextCB()">⚔️ Next Boss →</button>`
+      :`<div style="font-size:.75rem;color:var(--tm);margin-bottom:.75rem;">Use Teacher panel to deal damage, or attack below!</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="atk" onclick="cbAtk('basic')">⚔️ Attack!</button>
+          <button class="atk" style="background:linear-gradient(135deg,#1e3a8a,var(--ro));" onclick="cbAtk('spell')">🪄 Spell!</button>
+          <button class="atk" style="background:linear-gradient(135deg,#064e3b,var(--emd));" onclick="cbAtk('team')">🛡 Team!</button>
+        </div>
+        <div style="font-size:.7rem;color:var(--tm);margin-top:.75rem;">Quest = 5dmg · Helpful = 2dmg · Quiz = 10dmg (via Teacher panel)</div>`}
+    </div>`;
+  document.getElementById('bgrid').innerHTML=BD.map(b=>{
+    const bs=D.bosses[b.id]||{hp:b.maxHp};const pct=Math.round((bs.hp/b.maxHp)*100);const def=bs.hp<=0;
+    return`<div class="bssc">
+      <span style="font-size:2.5rem;display:block;margin-bottom:6px;${def?'filter:grayscale(1);opacity:.4;':''}">${b.e}</span>
+      <div style="font-family:'MedievalSharp',serif;font-size:.9rem;color:#fca5a5;margin-bottom:3px;">${b.n}</div>
+      <div style="font-size:.72rem;color:var(--tm);margin-bottom:10px;">${b.desc}</div>
+      <div style="height:7px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;margin-bottom:5px;"><div style="height:100%;background:linear-gradient(90deg,var(--cr),#ff6b6b);width:${pct}%;"></div></div>
+      <div style="font-size:.62rem;color:var(--tm);margin-bottom:8px;font-family:'Orbitron',monospace;">${def?'DEFEATED':bs.hp+'/'+b.maxHp+' HP'}</div>
+      <div style="font-size:.62rem;color:var(--go);text-transform:uppercase;margin-bottom:8px;">+${b.xpR} XP · ${b.goldR} Gold</div>
+      ${!def?`<button class="btn bre bsm" style="width:100%;" onclick="openSoloBoss('${b.id}')">⚔️ Solo Battle</button>`:`<button class="btn bgh bsm" style="width:100%;" onclick="rstBoss('${b.id}')">🔄 Respawn</button>`}
+    </div>`;
+  }).join('');
+}
+function cbAtk(type){
+  const cb=BD.find(b=>b.id===(D.cbossId||'b1'))||BD[0];
+  let chp=D.cbossHP||cb.maxHp;
+  const dm={basic:[5,15],spell:[8,20],team:[12,25]}[type];
+  const d=Math.floor(Math.random()*(dm[1]-dm[0])+dm[0]);
+  chp=Math.max(0,chp-d);D.cbossHP=chp;sv(D);
+  toast(`⚔️ Class dealt ${d} damage! HP: ${chp}`);
+  if(chp<=0)cbDefeated(cb);else rBosses();
+}
+function bossDmg(d){
+  const cb=BD.find(b=>b.id===(D.cbossId||'b1'))||BD[0];
+  let chp=D.cbossHP||cb.maxHp;chp=Math.max(0,chp-d);D.cbossHP=chp;sv(D);
+  toast(`🐉 ${d} damage to ${cb.n}! HP: ${chp}`);
+  if(chp<=0)cbDefeated(cb);
+  else if(document.getElementById('clsboss'))rBosses();
+}
+function cbDefeated(boss){
+  if(D.students)D.students.forEach(s=>{s.xp=(s.xp||0)+boss.xpR;s.gold=(s.gold||0)+Math.round(boss.goldR/(D.students.length||1));});
+  const rk=Object.keys(boss.res||{})[0];
+  if(rk)D.kingdom.res[rk]=(D.kingdom.res[rk]||0)+boss.res[rk];
+  D.cbossHP=0;sv(D);toast(`🎉 CLASS VICTORY! ${boss.n} defeated! All heroes earned ${boss.xpR} XP!`,'s');rBosses();
+}
+function nextCB(){const idx=BD.findIndex(b=>b.id===D.cbossId);const nx=BD[(idx+1)%BD.length];D.cbossId=nx.id;D.cbossHP=nx.maxHp;sv(D);rBosses();toast(`🐉 Next: ${nx.n}!`);}
+function openSoloBoss(bid){
+  const b=BD.find(x=>x.id===bid);const bs=D.bosses[bid]||{hp:b.maxHp};const pct=Math.round((bs.hp/b.maxHp)*100);
+  document.getElementById('bossarena').innerHTML=`<div class="aw">
+    <div style="font-family:'MedievalSharp',serif;font-size:1.6rem;color:#fca5a5;margin-bottom:.4rem;">⚔️ ${b.n}</div>
+    <span class="ab2">${b.e}</span>
+    <div style="max-width:380px;margin:0 auto 1.25rem;">
+      <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--tm);margin-bottom:5px;"><span>HP</span><span id="ahpt">${bs.hp} / ${b.maxHp}</span></div>
+      <div style="height:14px;background:rgba(255,255,255,.06);border-radius:7px;overflow:hidden;border:1px solid rgba(220,38,38,.2);">
+        <div id="ahpf" style="height:100%;background:linear-gradient(90deg,#7f1d1d,var(--cr),#ff6b6b);border-radius:7px;width:${pct}%;transition:width .8s;"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:.875rem;">
+      <button class="atk" onclick="atkSolo('${bid}','basic')">⚔️ Attack!</button>
+      <button class="atk" style="background:linear-gradient(135deg,#1e3a8a,var(--ro));" onclick="atkSolo('${bid}','spell')">🪄 Spell!</button>
+      <button class="atk" style="background:linear-gradient(135deg,#064e3b,var(--emd));" onclick="atkSolo('${bid}','team')">🛡 Team!</button>
+    </div>
+    <div style="font-size:.72rem;color:var(--tm);margin-bottom:.5rem;">Reward: <span style="color:var(--go);">${b.xpR} XP · ${b.goldR} Gold</span></div>
+    <div class="blog" id="sblog"><div class="ble">Battle begins...</div></div>
+  </div>`;
+  openModal('m-boss');
+}
+function atkSolo(bid,type){
+  const b=BD.find(x=>x.id===bid);if(!D.bosses[bid])D.bosses[bid]={hp:b.maxHp};
+  const bs=D.bosses[bid];if(bs.hp<=0)return;
+  const dm={basic:[12,30],spell:[18,45],team:[25,55]}[type];
+  const d=Math.floor(Math.random()*(dm[1]-dm[0])+dm[0]),bd=Math.floor(Math.random()*18+5);
+  bs.hp=Math.max(0,bs.hp-d);sv(D);
+  const pct=Math.round((bs.hp/b.maxHp)*100);
+  const f=document.getElementById('ahpf'),t=document.getElementById('ahpt'),l=document.getElementById('sblog');
+  if(f)f.style.width=pct+'%';if(t)t.textContent=bs.hp+' / '+b.maxHp;
+  if(l){
+    const e1=document.createElement('div');e1.className='ble h';e1.textContent=`⚔️ Your ${type}: ${d} damage!`;
+    const e2=document.createElement('div');e2.className='ble bh';e2.textContent=`👿 ${b.n} strikes for ${bd}!`;
+    l.prepend(e2);l.prepend(e1);
+  }
+  if(bs.hp<=0){
+    if(l){const v=document.createElement('div');v.className='ble v';v.textContent=`🎉 VICTORY! ${b.n} defeated!`;l.prepend(v);}
+    if(D.students&&D.students.length){D.students[0].xp+=b.xpR;D.students[0].gold+=b.goldR;}
+    const rk=Object.keys(b.res||{})[0];if(rk)D.kingdom.res[rk]=(D.kingdom.res[rk]||0)+b.res[rk];
+    sv(D);setTimeout(()=>{closeModal('m-boss');rBosses();toast(`🏆 ${b.n} defeated! +${b.xpR} XP!`);},2000);
+  }
+}
+function rstBoss(bid){const b=BD.find(x=>x.id===bid);D.bosses[bid]={hp:b.maxHp};sv(D);rBosses();toast(`🔄 ${b.n} respawned!`);}
+
+// ══════════ AWARDS PAGE ══════════
+function rAwards(){
+  const auto=calcAutoAwards();
+  document.getElementById('autoaw').innerHTML=auto.length?auto.map(a=>`<div class="hfa"><div style="font-size:1.8rem;">${a.icon}</div><div><div style="font-family:'MedievalSharp',serif;font-size:.85rem;color:var(--gol);">${a.type}</div><div style="font-weight:700;font-size:.8rem;">🏆 ${a.winner}</div><div style="font-size:.65rem;color:var(--tm);">${a.note}</div></div></div>`).join(''):'<p style="color:var(--tm);font-size:.8rem;padding:.5rem;">Auto-awards calculate every Friday.</p>';
+  const ta=(D.awards||[]).filter(a=>a.special).slice(0,10);
+  document.getElementById('teachaw').innerHTML=ta.length?ta.map(a=>`<div class="hfa"><div style="font-size:1.8rem;">${a.icon||'🎖'}</div><div><div style="font-family:'MedievalSharp',serif;font-size:.85rem;color:var(--gol);">${a.type}</div><div style="font-weight:700;font-size:.8rem;">⭐ ${a.winner}</div><div style="font-size:.65rem;color:var(--tm);">${a.note||''} · ${a.date||''}</div></div></div>`).join(''):'<p style="color:var(--tm);font-size:.8rem;padding:.5rem;">Give special awards from the Teacher Dashboard.</p>';
+  const hist=document.getElementById('awhist');
+  hist.innerHTML=(D.hof&&D.hof.length)?D.hof.slice(0,20).map(a=>`<div class="hfa"><div style="font-size:1.8rem;">${a.icon||'🏆'}</div><div><div style="font-family:'MedievalSharp',serif;font-size:.85rem;color:var(--gol);">${a.type}</div><div style="font-weight:700;font-size:.8rem;">${a.winner}</div><div style="font-size:.65rem;color:var(--tm);">${a.note||''} · ${a.date||''}</div></div></div>`).join(''):'<p style="color:var(--tm);font-size:.8rem;padding:.5rem;">Award history will grow throughout the year.</p>';
+}
+
+// ══════════ STORE PAGE ══════════
+function rStore(){
+  document.getElementById('trsval').textContent=(D.kingdom.treasury||0)+' Gold';
+  document.getElementById('sgrid').innerHTML=SI.map(item=>`<div class="si">
+    <div style="font-size:1.8rem;display:block;margin-bottom:7px;">${item.i}</div>
+    <div style="font-family:'MedievalSharp',serif;font-size:.82rem;margin-bottom:3px;">${item.n}</div>
+    <div style="font-family:'Orbitron',monospace;font-size:.75rem;color:var(--go);margin-bottom:7px;">${item.cost} 💰</div>
+    <div style="font-size:.7rem;color:var(--tm);margin-bottom:8px;line-height:1.5;">${item.d}</div>
+    <button class="btn bgo bsm" style="width:100%;" onclick="buyItem('${item.id}')">Buy</button>
+  </div>`).join('');
+}
+function buyItem(iid){
+  const item=SI.find(x=>x.id===iid);const trs=D.kingdom.treasury||0;
+  if(trs<item.cost){toast('Not enough Gold!','d');return;}
+  D.kingdom.treasury-=item.cost;
+  if(item.id==='s2')D.kingdom.res.stone=(D.kingdom.res.stone||0)+50;
+  else if(item.id==='s3')D.kingdom.res.wood=(D.kingdom.res.wood||0)+50;
+  else if(item.id==='s4')D.kingdom.res.knowledge=(D.kingdom.res.knowledge||0)+50;
+  else if(item.id==='s6'&&D.students&&D.students.length){D.students[0].xp+=25;toast(`💎 Time Crystal! ${D.students[0].name} +25 XP!`);}
+  else if(item.id==='s7'){
+    const built=getAllB().filter(b=>{const bd=D.kingdom.buildings[b.id];if(!bd)return false;const t=Object.values(bd.spent||{}).reduce((a,c)=>a+c,0);const r=Object.values(b.r).reduce((a,c)=>a+c,0);return t>=r;});
+    if(built.length){built.sort((a,b)=>(D.kingdom.buildings[a.id].dur||100)-(D.kingdom.buildings[b.id].dur||100));const tg=built[0];D.kingdom.buildings[tg.id].dur=Math.min(100,(D.kingdom.buildings[tg.id].dur||100)+30);toast(`🧪 Healed ${tg.n}! +30 Durability.`);}
+  }
+  else if(item.id==='s8'){D.kingdom.res.stone=(D.kingdom.res.stone||0)+30;D.kingdom.res.wood=Math.max(0,(D.kingdom.res.wood||0)-30);toast('⚗️ 30 Wood → 30 Stone!');}
+  else toast(`🛒 ${item.n} purchased!`);
+  sv(D);rStore();
+}
+
+// ══════════ TEACHER PAGE ══════════
+function rTeacher(){updTSels();updatePrev();rXQBtns();rResInps();rCQList();rEvStatus();rQStats();setTimeout(rCTable,0);}
+function rQStats(){
+  const s=D.students||[],txp=s.reduce((a,x)=>a+x.xp,0),tg=s.reduce((a,x)=>a+x.gold,0),al=s.length?Math.round(s.reduce((a,x)=>a+getLv(x.xp),0)/s.length):0;
+  document.getElementById('qstats').innerHTML=[{l:'Heroes',v:s.length,c:'var(--tp)'},{l:'Total XP',v:txp,c:'var(--eml)'},{l:'Total Gold',v:tg,c:'var(--go)'},{l:'Avg Level',v:al,c:'var(--pul)'}].map(x=>`<div style="background:rgba(0,0,0,.2);border-radius:8px;padding:10px;text-align:center;"><div style="font-size:.62rem;color:var(--tm);text-transform:uppercase;">${x.l}</div><div style="font-family:'Orbitron',monospace;font-size:1.2rem;color:${x.c};">${x.v}</div></div>`).join('');
+}
+function updTSels(){
+  const opts=D.students&&D.students.length?D.students.map((s,i)=>`<option value="${i}">${s.name} (${s.cls})</option>`).join(''):'<option>No heroes enrolled</option>';
+  const el=document.getElementById('thero');if(el){const v=el.value;el.innerHTML=opts;if(v)el.value=v;}
+  updatePrev();
+}
+function updatePrev(){
+  const sel=document.getElementById('thero'),pr=document.getElementById('hprev');
+  if(!sel||!pr||!D.students||!D.students.length)return;
+  const s=D.students[parseInt(sel.value)||0];if(!s)return;
+  pr.innerHTML=`<div style="font-weight:700;">${s.name}</div><div style="font-family:'Orbitron',monospace;font-size:.7rem;color:var(--eml);">XP: ${s.xp}</div><div style="font-family:'Orbitron',monospace;font-size:.7rem;color:var(--go);">Gold: ${s.gold}</div><div style="font-size:.68rem;color:var(--pul);">Lv ${getLv(s.xp)}</div>`;
+}
+function rXQBtns(){
+  document.getElementById('xqadd').innerHTML=[1,2,3,5,10,25].map(n=>`<button class="xqb" onclick="qXP(${n})">+${n}</button>`).join('');
+  document.getElementById('xqrm').innerHTML=[1,2,3,5,10].map(n=>`<button class="xqb rm" onclick="qXP(-${n})">−${n}</button>`).join('');
+}
+function rResInps(){
+  const ic={stone:'🪨',wood:'🪵',gold:'💰',knowledge:'📚'};
+  document.getElementById('resinputs').innerHTML=['stone','wood','gold','knowledge'].map(r=>`<div><label class="fl">${ic[r]} ${r.charAt(0).toUpperCase()+r.slice(1)}</label><input type="number" class="fi" id="ri-${r}" placeholder="0" min="0"></div>`).join('');
+}
+function rCQList(){
+  const cqs=D.customQ||[],el=document.getElementById('cqlist');if(!el)return;
+  if(!cqs.length){el.innerHTML='';return;}
+  el.innerHTML=`<div style="font-size:.68rem;color:var(--tm);text-transform:uppercase;margin-bottom:6px;font-weight:700;">Active Custom Quests</div>`+
+    cqs.map(q=>`<div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.2);border-radius:7px;padding:7px 10px;margin-bottom:5px;border:1px solid rgba(124,58,237,.2);">
+      <span style="font-size:1.1rem;">${q.i}</span>
+      <div style="flex:1;"><div style="font-weight:700;font-size:.8rem;">${q.t}</div><div style="font-size:.65rem;color:var(--tm);">+${q.r.xp||0} XP · 💰${q.r.gold||0}${q.r.res?` · +${q.r.amt||20} ${q.r.res}`:''}</div></div>
+      <button class="btn bre bsm" onclick="delCQ('${q.id}')">🗑</button>
+    </div>`).join('');
+}
+function rEvStatus(){
+  const el=document.getElementById('evstatus');if(!el)return;
+  el.textContent=!D.event?'No active event. Generates automatically every Monday.':
+    `Active: "${D.event.n}" [${D.event.rarity}] — ${D.event.completed?'✅ Complete':'In progress · '+getEvTimer()}`;
+}
+function rCTable(){
+  if(!D.students||!D.students.length){document.getElementById('ctable').innerHTML='<p style="color:var(--tm);font-size:.8rem;padding:.5rem;">No heroes enrolled.</p>';return;}
+  document.getElementById('ctable').innerHTML=`<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.78rem;">
+    <thead><tr style="border-bottom:1px solid rgba(255,255,255,.06);">${['Hero','Class','Lv','XP','Gold','Badges','Wk XP','Wk Help'].map(h=>`<th style="padding:7px;text-align:${h.includes('Hero')||h.includes('Class')?'left':'right'};color:var(--tm);font-size:.65rem;text-transform:uppercase;">${h}</th>`).join('')}</tr></thead>
+    <tbody>${D.students.map(s=>`<tr style="border-bottom:1px solid rgba(255,255,255,.04);">
+      <td style="padding:7px;font-weight:700;">${s.name}</td><td style="padding:7px;"><span class="cb ${s.cls}">${s.cls}</span></td>
+      <td style="padding:7px;text-align:right;font-family:'Orbitron',monospace;font-size:.7rem;color:var(--pul);">${getLv(s.xp)}</td>
+      <td style="padding:7px;text-align:right;font-family:'Orbitron',monospace;font-size:.7rem;color:var(--eml);">${s.xp}</td>
+      <td style="padding:7px;text-align:right;font-family:'Orbitron',monospace;font-size:.7rem;color:var(--go);">${s.gold}</td>
+      <td style="padding:7px;text-align:right;font-size:.7rem;color:var(--tm);">${(s.achievements||[]).length}</td>
+      <td style="padding:7px;text-align:right;font-family:'Orbitron',monospace;font-size:.7rem;color:var(--em);">${D.weekXP[s.name]||0}</td>
+      <td style="padding:7px;text-align:right;font-family:'Orbitron',monospace;font-size:.7rem;color:var(--gol);">${s.weeklyHelp||0}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+function qXP(amt){
+  const sel=document.getElementById('thero');if(!sel||!D.students||!D.students.length){toast('No heroes!','d');return;}
+  awardXP(parseInt(sel.value)||0,amt,true);
+}
+function awardXP(idx,amt,notify){
+  const s=D.students[idx];if(!s)return;const pl=getLv(s.xp);
+  s.xp=Math.max(0,s.xp+amt);
+  if(amt>0){D.weekXP[s.name]=(D.weekXP[s.name]||0)+amt;if(amt<=2)s.weeklyHelp=(s.weeklyHelp||0)+1;}
+  const nl=getLv(s.xp);sv(D);
+  if(notify){if(nl>pl)toast(`🎉 ${s.name} → Level ${nl}!`,'s');else toast(`${amt>0?'⚡':'💔'} ${s.name}: ${amt>0?'+':''}${amt} XP (${s.xp} total)`);}
+  updatePrev();updTSels();rCTable();
+}
+function cxp(mult){
+  const sel=document.getElementById('thero');
+  const fid=mult>0?'cxv':'cxrv';
+  const v=parseInt(document.getElementById(fid).value);
+  if(!v||v<=0){toast('Enter valid XP!','d');return;}
+  awardXP(parseInt(sel.value)||0,v*mult,true);document.getElementById(fid).value='';
+}
+function addGold(){
+  const sel=document.getElementById('thero'),v=parseInt(document.getElementById('gav').value);
+  if(!v||v<=0||!D.students||!D.students.length){toast('Enter valid amount!','d');return;}
+  const s=D.students[parseInt(sel.value)||0];s.gold=(s.gold||0)+v;D.kingdom.treasury=(D.kingdom.treasury||0)+Math.floor(v*.1);
+  sv(D);document.getElementById('gav').value='';updatePrev();rCTable();toast(`💰 ${s.name} +${v} Gold`);
+}
+function rmGold(){
+  const sel=document.getElementById('thero'),v=parseInt(document.getElementById('grv').value);
+  if(!v||v<=0||!D.students||!D.students.length){toast('Enter valid amount!','d');return;}
+  const s=D.students[parseInt(sel.value)||0];if(s.gold<v){toast(`Only has ${s.gold} Gold!`,'d');return;}
+  s.gold=Math.max(0,s.gold-v);sv(D);document.getElementById('grv').value='';updatePrev();rCTable();toast(`💔 Removed ${v} Gold from ${s.name}`,'d');
+}
+function addRes(){
+  const keys=['stone','wood','gold','knowledge'];let added=false;
+  keys.forEach(k=>{const el=document.getElementById('ri-'+k);if(!el)return;const v=parseInt(el.value)||0;if(v>0){D.kingdom.res[k]=(D.kingdom.res[k]||0)+v;added=true;}el.value='';});
+  if(!added){toast('Enter at least one amount!','d');return;}sv(D);toast('🏰 Resources added!');
+}
+function giveAch(){
+  const sel=document.getElementById('thero');if(!D.students||!D.students.length){toast('No heroes!','d');return;}
+  const s=D.students[parseInt(sel.value)||0];const cat=document.getElementById('accat').value;const nm=document.getElementById('acnm').value.trim()||cat;
+  if(!s.achievements)s.achievements=[];s.achievements.push({cat,name:nm,date:new Date().toLocaleDateString()});
+  sv(D);document.getElementById('acnm').value='';toast(`🏅 "${nm}" awarded to ${s.name}!`);updatePrev();
+}
+function giveSpecial(){
+  if(!D.students||!D.students.length){toast('No heroes!','d');return;}
+  const sel=document.getElementById('thero'),s=D.students[parseInt(sel.value)||0];
+  const type=document.getElementById('sptype').value,note=document.getElementById('spnote').value.trim();
+  const icons={'Most Helpful Hero':'🤝','Teamwork Champion':'🛡','Growth Mindset':'🌱','Perseverance':'💪','Classroom Leader':'👑'};
+  const aw={type,icon:icons[type]||'🎖',winner:s.name,note,date:new Date().toLocaleDateString(),special:true,wk:getWkKey()};
+  if(!D.awards)D.awards=[];D.awards.unshift(aw);D.hof=[aw,...(D.hof||[])].slice(0,100);
+  sv(D);document.getElementById('spnote').value='';toast(`🎖 ${type} → ${s.name}!`,'s');
+}
+function publishQ(){
+  const t=document.getElementById('cqt').value.trim(),i=document.getElementById('cqi').value.trim()||'📋';
+  const d=document.getElementById('cqd').value.trim();
+  const xp=parseInt(document.getElementById('cqxp').value)||0,gold=parseInt(document.getElementById('cqg').value)||0;
+  const res=document.getElementById('cqres').value,amt=parseInt(document.getElementById('cqamt').value)||20;
+  if(!t){toast('Add a quest title!','d');return;}if(!d){toast('Add instructions!','d');return;}
+  if(!xp&&!gold&&!res){toast('Add at least one reward!','d');return;}
+  if(!D.customQ)D.customQ=[];
+  D.customQ.push({id:'cq_'+Date.now(),t,i,d,r:{xp,gold,res:res||null,amt},custom:true});
+  sv(D);['cqt','cqi','cqd','cqxp','cqg','cqamt'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cqres').value='';rCQList();toast(`⭐ Quest "${t}" published!`);
+}
+function delCQ(id){D.customQ=(D.customQ||[]).filter(q=>q.id!==id);delete D.quests[id];sv(D);rCQList();toast('Quest removed.','d');}
+
+// ══════════ CONTRIBUTE & REPAIR ══════════
+function openContribute(){
+  const res=D.kingdom.res,ic={stone:'🪨',wood:'🪵',gold:'💰',knowledge:'📚'};
+  document.getElementById('contriblist').innerHTML=getAllB().map(b=>{
+    const bd=D.kingdom.buildings[b.id]||{spent:{},dur:100};
+    const tR=Object.values(b.r).reduce((a,c)=>a+c,0);
+    const tS=Object.values(bd.spent||{}).reduce((a,c)=>a+c,0);
+    const pct=Math.min(100,Math.round(tS/tR*100));const built=pct>=100;const dur=bd.dur===undefined?100:bd.dur;
+    const canB=!built&&Object.entries(b.r).some(([k,v])=>(res[k]||0)>0&&(bd.spent[k]||0)<v);
+    const canR=built&&dur<100&&Object.entries(b.r).some(([k])=>(res[k]||0)>=10);
+    const dc=dur>70?'var(--em)':dur>40?'var(--go)':'var(--cr)';
+    const rqStr=Object.entries(b.r).map(([k,v])=>`${ic[k]}${Math.min(bd.spent[k]||0,v)}/${v}`).join(' ');
+    return`<div style="background:rgba(0,0,0,.2);border-radius:9px;padding:10px 12px;margin-bottom:7px;border:1px solid rgba(255,255,255,.05);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+        <div style="font-family:'MedievalSharp',serif;font-size:.85rem;color:${built?'var(--eml)':'var(--gol)'};">${b.e} ${b.n} ${built?'✅':''}</div>
+        <div style="display:flex;gap:5px;">
+          ${canB?`<button class="btn bsm bgo" onclick="contrib('${b.id}')">Build ⚒</button>`:''}
+          ${canR?`<button class="btn bsm bor" onclick="repair('${b.id}')">Repair 🔧</button>`:''}
+          ${!canB&&!built?`<span style="font-size:.65rem;color:var(--tm);">Need resources</span>`:''}
+          ${built&&dur>=100?`<span style="font-size:.65rem;color:var(--em);">Perfect ✓</span>`:''}
+        </div>
+      </div>
+      <div style="font-size:.68rem;color:var(--tm);margin-bottom:5px;">${rqStr}</div>
+      ${built?`<div style="display:flex;align-items:center;gap:5px;margin-bottom:2px;"><span style="font-size:.6rem;color:var(--tm);width:50px;text-align:right;">Dur</span><div class="pb" style="flex:1;height:5px;"><div class="pf du" style="width:${dur}%;background:${dc};"></div></div><span style="font-size:.6rem;color:${dc};margin-left:4px;">${dur}%</span></div>`:
+      `<div class="pb" style="height:5px;"><div class="pf go" style="width:${pct}%"></div></div><div style="font-size:.62rem;color:var(--tm);text-align:right;margin-top:2px;">${pct}%</div>`}
+    </div>`;
+  }).join('');
+  openModal('m-contrib');
+}
+function contrib(bid){
+  const allB=getAllB(),b=allB.find(x=>x.id===bid);if(!b)return;
+  const res=D.kingdom.res;if(!D.kingdom.buildings[bid])D.kingdom.buildings[bid]={spent:{},dur:100};
+  const bd=D.kingdom.buildings[bid];if(!bd.spent)bd.spent={};let done=false;
+  Object.entries(b.r).forEach(([k,v])=>{const sp=bd.spent[k]||0,rem=v-sp;if(rem<=0||(res[k]||0)<=0)return;const give=Math.min(rem,res[k]);res[k]-=give;bd.spent[k]=sp+give;done=true;});
+  if(!done){toast('No matching resources!','d');return;}
+  bd.progress=Object.values(bd.spent).reduce((a,c)=>a+c,0);sv(D);openContribute();rResDsp();rKMap();
+  const tR=Object.values(b.r).reduce((a,c)=>a+c,0);const pct=Math.min(100,Math.round(bd.progress/tR*100));
+  if(pct>=100){toast(`🎉 ${b.n} is complete!`,'s');checkTierUp();}else toast(`⚒ Contributed to ${b.n}! (${pct}%)`);
+}
+function repair(bid){
+  const allB=getAllB(),b=allB.find(x=>x.id===bid);if(!b)return;
+  const res=D.kingdom.res,bd=D.kingdom.buildings[bid];if(!bd)return;
+  let rep=false;Object.entries(b.r).forEach(([k])=>{if((res[k]||0)>=10){res[k]-=10;rep=true;}});
+  if(!rep){toast('Need 10+ of each required resource to repair!','d');return;}
+  bd.dur=Math.min(100,(bd.dur||0)+20);sv(D);openContribute();rKMap();toast(`🔧 ${b.n} repaired! Durability: ${bd.dur}%`);
+}
+function checkTierUp(){
+  const t=D.kingdom.tier||1,tb=TB[t]||[];
+  const ok=tb.every(b=>{const bd=D.kingdom.buildings[b.id]||{spent:{}};const tR=Object.values(b.r).reduce((a,c)=>a+c,0);const tS=Object.values(bd.spent||{}).reduce((a,c)=>a+c,0);return tS>=tR;});
+  if(ok&&TB[t+1]){
+    D.kingdom.tier=t+1;sv(D);
+    const nm={2:'The Expanding Realm',3:'The Grand Empire'};const em={2:'🌟',3:'👑'};const nb=TB[t+1]||[];
+    document.getElementById('tuemo').textContent=em[t+1]||'🎉';
+    document.getElementById('tutit').textContent=`Kingdom Tier ${t+1}!`;
+    document.getElementById('tudesc').textContent=`Welcome to Tier ${t+1}: ${nm[t+1]||'The Legendary Age'}. ${nb.length} new buildings unlocked!`;
+    document.getElementById('tublds').innerHTML=nb.map(b=>`<span title="${b.n}">${b.e}</span>`).join('');
+    openModal('m-tierup');
+  }
+}
+
+// ══════════ UTILITIES ══════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+function toast(msg,type=''){
+  const el=document.createElement('div');el.className=`toast ${type==='s'?'s':type==='d'?'d':''}`;
+  el.innerHTML=`<span>${type==='s'?'✅':type==='d'?'❌':'⚡'}</span><span>${msg}</span>`;
+  document.getElementById('tc').appendChild(el);setTimeout(()=>el.remove(),3100);
+}
+setInterval(()=>{rEvMini();},60000);
+
+// ══════════ SEED DATA ══════════
+function seedDemo(){
+  if(D.students&&D.students.length>0)return;
+  D.students=[
+    {name:'Aria Thornwood',cls:'Scholar',xp:85,gold:40,achievements:[{cat:'Thinker',name:'Logic Master'},{cat:'Inquirer',name:'Curiosity Award'}],weeklyQ:2,weeklyRes:40,weeklyHelp:3},
+    {name:'Brom Ironfist',cls:'Builder',xp:62,gold:30,achievements:[{cat:'Risk-Taker',name:'Bold Adventurer'}],weeklyQ:1,weeklyRes:20,weeklyHelp:1},
+    {name:'Celeste Moon',cls:'Explorer',xp:110,gold:55,achievements:[{cat:'Caring',name:'Kind Heart'},{cat:'Communicator',name:'Great Speaker'}],weeklyQ:3,weeklyRes:60,weeklyHelp:5},
+    {name:'Darin Quickfoot',cls:'Inventor',xp:42,gold:20,achievements:[{cat:'Thinker',name:'Creative Mind'}],weeklyQ:1,weeklyRes:20,weeklyHelp:2},
+    {name:'Elara Wisewand',cls:'Historian',xp:97,gold:45,achievements:[{cat:'Communicator',name:'Storyteller'}],weeklyQ:2,weeklyRes:30,weeklyHelp:4},
+  ];
+  D.kingdom.res={stone:85,wood:120,gold:45,knowledge:160};
+  D.kingdom.treasury=300;D.kingdom.tier=1;
+  D.kingdom.buildings={
+    castle:{spent:{stone:200,gold:150},progress:350,dur:75},
+    library:{spent:{wood:100,knowledge:100},progress:200,dur:100},
+    harbor:{spent:{wood:80,stone:40},progress:120,dur:90},
+  };
+  D.cbossId='b1';D.cbossHP=380;D.bosses={b4:{hp:0}};
+  D.weekXP={Aria:85,Brom:62,Celeste:110,Darin:42,Elara:97};
+  D.streak=1;D.lastLogin=getTodayKey();
+  if(!D.event)genEvent(getWkKey());
+  sv(D);
+}
+
+// ══════════ BOOT ══════════
+seedDemo();
+autoRun();
+rKingdom();
+</script>
+</body>
+</html>
